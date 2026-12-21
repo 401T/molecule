@@ -287,15 +287,31 @@ const Chem = (() => {
     const u = sub(a, b), w = sub(c, b);
     return Math.acos(Math.max(-1, Math.min(1, dot(u, w) / (norm(u) * norm(w))))) * DEG;
   }
+  // 手前から見て奥の結合が時計回りにあるとき正（IUPAC の符号）
   function dihedral(a, b, c, d) {
     const b1 = sub(b, a), b2 = sub(c, b), b3 = sub(d, c);
     const n1 = cross(b1, b2), n2 = cross(b2, b3);
     const m1 = cross(n1, unit(b2));
-    return Math.atan2(dot(m1, n2), dot(n1, n2)) * DEG;
+    return Math.atan2(-dot(m1, n2), dot(n1, n2)) * DEG;
+  }
+
+  // 作った 3D 座標 m で、もとの分子 ref のシス・トランスが保たれているか（配座の生成器は、まれに逆の形を返す）
+  function sameEZ(ref, m) {
+    try {
+      const c = OCL.Molecule.fromMolfile(m.toMolfile()), f = OCL.Molecule.cHelperParities;
+      ref.ensureHelperArrays(f); c.ensureHelperArrays(f);
+      for (let b = 0; b < ref.getAllBonds(); b++) {
+        const p = ref.getBondOrder(b) === 2 ? ref.getBondParity(b) : 0;
+        if (p !== 1 && p !== 2) continue;
+        const k = c.getBond(ref.getBondAtom(0, b), ref.getBondAtom(1, b)), q = k < 0 ? 0 : c.getBondParity(k);
+        if ((q === 1 || q === 2) && q !== p) return false;
+      }
+    } catch (e) { /* 確かめられなければ、そのまま使う */ }
+    return true;
   }
 
   return {
-    sub, add, mul, dot, cross, norm, unit, dist, centroid, DEG,
+    sameEZ, sub, add, mul, dot, cross, norm, unit, dist, centroid, DEG,
     COLORS, VDW, ELEM_JA, color, vdw, isLight,
     fitPlane, findSymmetry, testMirror, testInversion, cremerPople, ringTargets, ringRepucker, moveRing, angle, dihedral
   };

@@ -45,14 +45,22 @@ const SLIDERS = [
 const GRID_SLIDER = { key: 'planeGrid', label: '平面の格子間隔', note: '作図した平面の目の細かさ', min: 0.25, max: 2, step: 0.05, icon: 'grid', fmt: (v) => `${v.toFixed(2)} Å` };
 const DEFAULTS = {
   style: 'ballstick', sphere: 0.25, fill: 1.0, hScale: 0.8, stick: 0.13, labelScale: 1, labels: 'name',
-  showH: true, multi: true, stereo: true, surface: false, planeGrid: 0.6, planeMark: true, glass: true, symNoH: false
+  showH: true, multi: true, stereo: true, surface: false, planeGrid: 0.6, planeMark: true, glass: true, symNoH: false,
+  // 構造式・電子
+  fKind: 'condensed', fRing: 'kekule', fTurn: 'v', fFlip: false, fDative: true, fColor: false, fH: true, wedge: true, split: false,
+  eStage: '3d', orb: 'none', piStyle: 'bond', lone: false, pairs: false, dative: true, octet: false, minor: true, resoSpeed: 1,
+  bondDip: false, molDip: false, delta: false
 };
 
 /* ===== 小道具 ===== */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const subFormula = (f) => esc(f).replace(/(\d+)/g, '<sub>$1</sub>');
+// 末尾の「+2」「-」などは電荷として右上に書く
+const subFormula = (f) => {
+  const m = /^(.*?)([+-])(\d*)$/.exec(String(f ?? ''));
+  return esc(m ? m[1] : f).replace(/(\d+)/g, '<sub>$1</sub>') + (m ? `<sup>${m[3] > 1 ? m[3] : ''}${m[2] === '-' ? '−' : '+'}</sup>` : '');
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -276,6 +284,42 @@ try { if ('OffscreenCanvas' in window) window.OffscreenCanvas = undefined; } cat
       // 色は従来どおり混ぜ、透明度は「上に重ねる」計算にする（乗算済みとして正しい結果になる）
       gl.blendFunc = (sf, df) => (sf === gl.SRC_ALPHA && df === gl.ONE_MINUS_SRC_ALPHA
         ? bfs(sf, df, gl.ONE, gl.ONE_MINUS_SRC_ALPHA) : bf(sf, df));
+      // 3Dmol.js は、裏の画像を画面へ写すときも半透明の設定のままなので、透明度が二重に掛かって色が灰色に濁る。写すときだけ重ね合わせを止める
+      const fb = gl.bindFramebuffer.bind(gl), da = gl.drawArrays.bind(gl);
+      let copy = false;
+      gl.bindFramebuffer = (t, f) => { copy = f === null; fb(t, f); };
+      gl.drawArrays = (m, a, n) => {
+        const off = copy && gl.isEnabled(gl.BLEND);
+        copy = false;
+        if (off) gl.disable(gl.BLEND);
+        da(m, a, n);
+        if (off) gl.enable(gl.BLEND);
+      };
+      // 電子雲だけを澄んだ膜のように描く：正面は淡く、縁に向かって濃くし、小さな光沢を載せる。
+      // 不透明度 0.93〜0.95 を電子雲の印として使い、ほかの図形の見え方は変えない
+      const ss = gl.shaderSource.bind(gl);
+      gl.shaderSource = (sh, src) => {
+        const decl = /\b(varying|in|out) vec3 vLightFront;/, norm = 'transformedNormal = normalize( transformedNormal );';
+        if (decl.test(src)) {
+          if (src.includes(norm)) src = src.replace(decl, '$&\n$1 vec3 vCloudN;\n$1 vec3 vCloudP;').replace(norm, `${norm}\nvCloudN = transformedNormal; vCloudP = mvPosition.xyz;`);
+          else if (/(gl_|gl)FragColor/.test(src)) {
+            const out = src.includes('glFragColor') ? 'glFragColor' : 'gl_FragColor', end = src.lastIndexOf('}');
+            src = src.slice(0, end).replace(decl, '$&\n$1 vec3 vCloudN;\n$1 vec3 vCloudP;') + `
+    if (opacity > 0.93 && opacity < 0.95) {
+      vec3 cn = normalize(vCloudN), cv = normalize(-vCloudP);
+      float facing = dot(cn, cv);
+      if (facing <= 0.0) discard;
+      float k = (opacity - 0.93) / 0.02, rim = pow(1.0 - facing, 1.7);
+      vec3 cl = normalize(vec3(-0.35, 0.65, 0.7));
+      float lit = 0.5 + 0.5 * dot(cn, cl), spec = pow(max(dot(cn, normalize(cl + cv)), 0.0), 70.0);
+      vec3 cc = vColor * (0.86 + 0.2 * lit) + vec3(0.10 * lit + 0.55 * spec);
+      ${out} = vec4(min(cc, vec3(1.0)), clamp((0.16 + 0.34 * k) + 0.55 * rim + 0.4 * spec, 0.0, 0.96));
+    }
+}`;
+          }
+        }
+        ss(sh, src);
+      };
     }
     return gl;
   };
@@ -334,7 +378,9 @@ function rebuildViewer() {
   $('#viewer').innerHTML = '';
   viewer = null;
   initViewer();
-  if (S.model || S.mol || S.sdf) {
+  if (Crystal.active) Crystal.draw({ fit: true });
+  else if (Rx.active) Rx.fit();
+  else if (S.model || S.mol || S.sdf) {
     renderModel({ resetView: !view });
     if (view) { viewer.setView(view); viewer.render(); }
     if (S.spin) viewer.spin('y', 0.6);
@@ -357,9 +403,11 @@ function dispRadius(e) {
 }
 
 function applyStyle() {
-  if (!S.model) return;
+  if (Rx.active) { Rx.draw(); return; }
+  if (!S.model || Crystal.active) return;
   const st = S.set, single = !st.multi;
   const elems = [...new Set(S.atoms.map((a) => a.elem))];
+  Electron.replaceSticks();
   for (const e of elems) {
     const r = dispRadius(e);
     let spec;
@@ -379,6 +427,7 @@ function applyStyle() {
 
 // 不斉中心の輪・計測・平面などの図形
 function drawShapes() {
+  if (Crystal.active || Rx.active) return;
   viewer.removeAllShapes();
   const X = S.X, st = S.set;
   if (st.stereo) {
@@ -405,6 +454,8 @@ function drawShapes() {
     }
   });
   if (S.sym && S.symShow) S.sym.planes.forEach((pl) => drawPlane(null, '#03af7a', st.planeGrid, pl));
+  try { Electron.draw(); } catch (e) { console.error('electron', e); }
+  try { Polar.draw(); } catch (e) { console.error('polar', e); }
 }
 const v = (p) => ({ x: p[0], y: p[1], z: p[2] });
 
@@ -476,13 +527,16 @@ function rotq(q, p) {   // 四元数 q = [x,y,z,w] でベクトルを回す
 }
 function labelLoop() {
   requestAnimationFrame(labelLoop);
+  if (Crystal.active) { guardView(); return; }
   if (!S.model) return;
   guardView();
   const view = viewer.getView();
   const key = view.map((x) => x.toFixed(5)).join(',');
   if (!LB.dirty && key === LB.key) return;
+  const turned = key !== LB.key;
   LB.key = key; LB.dirty = false;
-  drawLabels(view);
+  if (turned) Flat.onView();
+  if (Rx.active) Rx.labels(view); else drawLabels(view);
 }
 // 分子が丸ごと見えなくなるのを防ぐ見張り（視点が変わるたびに確かめる）
 // ・3Dmol.js は 3 本指の操作で描画する奥行きの範囲（スラブ）を狭めるため、素早く回すと
@@ -579,6 +633,7 @@ function drawLabels(view) {
     }
   }
   for (; rk < LB.rings.length; rk++) LB.rings[rk].style.display = 'none';
+  k = Polar.labels(k, scr, rad, dep, shown);
   // 計測・作図の選択順の番号
   const nums = [...S.sel.map((i, j) => [i, j + 1, '']), ...S.planeSel.map((i, j) => [i, j + 1, ' pl']),
     ...(S.clickMode === 'build' && BS.pick >= 0 && BS.pick < n ? [[BS.pick, '1', ' bd']] : [])];
@@ -615,6 +670,7 @@ function renderModel({ resetView = false } = {}) {
   const cnt = {};
   S.names = S.atoms.map((a) => { cnt[a.elem] = (cnt[a.elem] || 0) + 1; return a.elem + cnt[a.elem]; });
   viewer.setClickable({}, true, onAtomClick);
+  analyzeRings();   // 環の π 電子雲を描くのに要るので、描く前に調べる
   applyStyle();
   if (resetView) fitView(); else viewer.setView(view);
   // 拡大してもカメラが分子の内側へ入らないようにする（入ると手前の原子が描かれず消えて見える）
@@ -634,6 +690,8 @@ function refreshGeometryPanels() {
   renderMeasure();
   renderPlanes();
   renderEnergy();
+  Flat.onModel();
+  Torsion.onModel();
 }
 
 /* ===== 立体化学 ===== */
@@ -813,6 +871,7 @@ function onAtomClick(atom) {
   S.atomClickT = performance.now();
   if (S.clickMode === 'rotate') return;
   if (S.clickMode === 'build') { buildClick(i); return; }
+  if (S.clickMode === 'electron') { Flat.renderElectronPanel(i); S.sel = []; return; }
   if (S.clickMode === 'plane') {
     const k = S.planeSel.indexOf(i);
     if (k >= 0) S.planeSel.splice(k, 1); else S.planeSel.push(i);
@@ -883,8 +942,7 @@ function renderDihedralCtl() {
 function setDihedral(moving, target) {
   const X = getXYZ(S.mol);
   const [a, b, c, d] = S.sel.map((i) => X[i]);
-  // b→c 軸まわりに正の向きへ回すと二面角は減るので符号を反転
-  const delta = -(target - Chem.dihedral(a, b, c, d)) / Chem.DEG;
+  const delta = (target - Chem.dihedral(a, b, c, d)) / Chem.DEG;
   const k = Chem.unit(Chem.sub(c, b));
   const cos = Math.cos(delta), sin = Math.sin(delta);
   for (const i of moving) {
@@ -1065,12 +1123,13 @@ function ringOp(k, op) {
 }
 
 /* ===== エネルギー・配座探索 ===== */
+const kJ = (kcal, d = 1) => { const t = (kcal * 4.184).toFixed(d); return (+t === 0 ? (0).toFixed(d) : t).replace('-', '−'); };   // MMFF94s は kcal/mol で返すので、表示は kJ/mol に直す
 function renderEnergy() {
   const box = $('#energy');
   if (!S.mol || S.E == null) { box.innerHTML = '<b>—</b><span>MMFF94s のパラメータがない原子を含むため計算できません</span>'; return; }
   if (S.Emin == null || S.E < S.Emin) S.Emin = S.E;
-  box.innerHTML = `<div class="en-main"><b>${S.E.toFixed(2)}</b><span>kcal/mol</span></div>
-    <div class="en-sub">これまでで最も安定な配座との差　${(S.E - S.Emin).toFixed(2)} kcal/mol</div>
+  box.innerHTML = `<div class="en-main"><b>${kJ(S.E)}</b><span>kJ/mol</span></div>
+    <div class="en-sub">これまでで最も安定な配座との差　${kJ(S.E - S.Emin)} kJ/mol</div>
     <div class="en-sub">${esc(S.Elabel)}</div>`;
 }
 
@@ -1087,6 +1146,7 @@ async function conformerSearch() {
     for (let k = 0; k < 30; k++) {
       const m = cg.getNextConformerAsMolecule(null);
       if (!m) break;
+      if (!Chem.sameEZ(S.mol0, m)) continue;
       const E = minimise(m);
       setXYZ(m, superpose(getXYZ(m), ref, heavy.length >= 3 ? heavy : [...ref.keys()]));
       out.push({ mol: m, E });
@@ -1110,8 +1170,8 @@ function renderConfs() {
   const box = $('#confList');
   const Emin = S.confs.length ? S.confs[0].E : null;
   box.innerHTML = S.confs.map((c, k) => `<button class="item click${k === S.confActive ? ' on' : ''}" data-c="${k}">
-    <div class="hd"><b>配座 ${k + 1}</b><span class="r">${c.E != null ? `ΔE ${(c.E - Emin).toFixed(2)} kcal/mol` : '—'}</span></div>
-    <div class="sub">${c.ringNames.length ? '環：' + c.ringNames.join('・') + '　' : ''}E = ${c.E != null ? c.E.toFixed(2) : '—'} kcal/mol</div></button>`).join('');
+    <div class="hd"><b>配座 ${k + 1}</b><span class="r">${c.E != null ? `+${kJ(c.E - Emin)} kJ/mol` : '—'}</span></div>
+    <div class="sub">${c.ringNames.length ? '環：' + c.ringNames.join('・') + '　' : ''}E = ${c.E != null ? kJ(c.E) : '—'} kJ/mol</div></button>`).join('');
   box.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
     const c = S.confs[+b.dataset.c];
     S.mol = c.mol.getCompactCopy();
@@ -1130,7 +1190,7 @@ function setBusy(on, label = '検索中') {
   $('#srcTxt').textContent = on ? label : S.cur ? sourceLabel() : '待機中';
   $('#searchForm .go').disabled = on;
 }
-const sourceLabel = () => ({ pubchem: 'PubChem 3D 配座', generated: 'OpenChemLib 生成＋MMFF94s', built: '自作（簡易力場／MMFF94s）' })[S.cur.source] || '';
+const sourceLabel = () => ({ pubchem: 'PubChem 3D 配座', generated: 'OpenChemLib 生成＋MMFF94s', built: '自作（簡易力場／MMFF94s）', ideal: '標準的な結合長と理想的な角度' })[S.cur.source] || '';
 
 async function generate3D(mol) {
   const cg = new OCL.ConformerGenerator(4242);
@@ -1139,6 +1199,7 @@ async function generate3D(mol) {
   for (let k = 0; k < 8; k++) {
     const m = cg.getNextConformerAsMolecule(null);
     if (!m) break;
+    if (!Chem.sameEZ(mol, m)) continue;
     const E = minimise(m);
     if (!best || (E != null && (best.E == null || E < best.E))) best = { m, E };
     await sleep(0);
@@ -1210,12 +1271,19 @@ async function loadSmilesLocal(smi) {
   }
 }
 
+// 結晶を表示しているときに分子が読み込まれたら、分子の表示に戻す
+function leaveCrystal() {
+  if (!Crystal.active) return;
+  Crystal.close(false);
+  document.querySelector('.tab[data-tab=view]').click();
+}
 function setMolecule(mol, sdf, cur) {
+  leaveCrystal(); Rx.leave(); Flat.reset();
   S.mol = mol; S.mol0 = mol ? mol.getCompactCopy() : null; S.sdf = sdf;
   S.cur = cur;
   S.sel = []; S.planeSel = []; S.planes = []; S.sym = null; S.confs = []; S.confActive = -1; ringBase = null;
   S.E = mol ? energyOf(mol) : null; S.Emin = null;
-  S.Elabel = cur.source === 'pubchem' ? '初期配座：PubChem 3D（静電項なしの MMFF94s で最適化された座標）' : '初期配座：OCL 生成＋MMFF94s 最適化';
+  S.Elabel = cur.source === 'ideal' ? '標準的な結合長と理想的な角度（未最適化）' : cur.source === 'pubchem' ? '初期配座：PubChem 3D（静電項なしの MMFF94s で最適化された座標）' : '初期配座：OCL 生成＋MMFF94s 最適化';
   $('#empty').hidden = true;
   if (mol) analyzeStereo();
   renderModel({ resetView: true });
@@ -1223,7 +1291,7 @@ function setMolecule(mol, sdf, cur) {
   $('#confList').innerHTML = '';
   renderStereoPanel();
   renderInfo();
-  pushHistory();
+  pushHistory(); Rx.changed();
   if (cur.cid) history.replaceState(null, '', `#cid=${cur.cid}`);
 }
 
@@ -1354,7 +1422,7 @@ function renderInfo() {
     ['電荷', p.Charge != null ? String(p.Charge) : null],
     ['XLogP3', p.XLogP != null ? String(p.XLogP) : null],
     ['SMILES', p.SMILES, false, 'mono'], ['InChIKey', p.InChIKey, false, 'mono'],
-    ['座標', S.cur.source === 'pubchem' ? 'PubChem 3D 配座（OMEGA で生成し MMFF94s で最適化した計算構造）。全原子の座標・結合方向をそのまま描画。' : 'OpenChemLib で 3D 座標を生成し、MMFF94s 力場で最適化。'],
+    ['座標', S.cur.source === 'pubchem' ? 'PubChem 3D 配座（OMEGA で生成し MMFF94s で最適化した計算構造）。全原子の座標・結合方向をそのまま描画。' : S.cur.source === 'ideal' ? '標準的な結合長と、理想的な角度（正四面体・正方形・正八面体など）から作った座標。' : 'OpenChemLib で 3D 座標を生成し、MMFF94s 力場で最適化。'],
     ['原子の大きさ', 'ファンデルワールス半径（Bondi）× 表示倍率'],
     ['原子名', '元素記号＋元素ごとの通し番号（PubChem の原子順。IUPAC の位置番号とは異なる）'],
     ['リンク', (cid ? `<a href="https://pubchem.ncbi.nlm.nih.gov/compound/${cid}" target="_blank" rel="noopener">PubChem</a>` : '') +
@@ -1378,8 +1446,9 @@ function pushHistory() {
 function renderSide() {
   const box = $('#sidelist');
   if (curView === 'samples') {
-    box.innerHTML = SAMPLES.map(([g, list]) => `<div class="sl-group">${esc(g)}</div>` +
-      list.map(([n, cid]) => `<button class="sl-item" data-cid="${cid}" data-ja="${esc(n)}">${esc(n)}<small>${cid}</small></button>`).join('')).join('');
+    const more = Object.values(Extras.GROUPS).map(([g, ks]) => [g, ks.map((k) => [Extras.DB[k][0], k])]);
+    box.innerHTML = [...SAMPLES, ...more].map(([g, list]) => `<div class="sl-group">${esc(g)}</div>` +
+      list.map(([n, cid]) => (typeof cid === 'string' ? `<button class="sl-item" data-x="${cid}">${esc(n)}<small>${subFormula(Extras.DB[cid][2])}</small></button>` : `<button class="sl-item" data-cid="${cid}" data-ja="${esc(n)}">${esc(n)}<small>${cid}</small></button>`)).join('')).join('');
   } else if (curView === 'history') {
     const h = store.get('ml.history', []);
     box.innerHTML = '<h4>履歴</h4>' + (h.length ? h.map((x) => `<button class="sl-item" data-cid="${x.cid}">${esc(x.name)}<small>${esc(x.f || '')}</small></button>`).join('')
@@ -1393,7 +1462,13 @@ function renderSide() {
       <p><b>座標</b><br>PubChem の 3D 配座（OMEGA 生成・MMFF94s 最適化）の全原子座標をそのまま描画します。3D 配座が無い化合物は OpenChemLib で生成し MMFF94s で最適化します。</p>
       <p><b>立体化学</b><br>不斉中心と CIP 表示（R/S、擬似不斉は r/s）、キラル・アキラル・メソの判定は OpenChemLib による 3D 座標からの判定です。</p>
       <p><b>配座</b><br>六員環は Cremer–Pople パラメータ（Q, θ, φ）で椅子形・舟形・ねじれ舟形を判定します。環反転・舟形などは MMFF94s で（拘束）最適化します。</p>
+      <p><b>結合の回転</b><br>二面角を 10° ずつ変え、ほかの部分を MMFF94s で最適化してエネルギーの曲線を作ります。割合は、曲線の谷ごとに 25 °C のボルツマン分布で求めた目安です。</p>
       <p><b>対称性</b><br>鏡映面・対称心は全原子座標を実際に鏡映・反転して重なるかで判定します（許容誤差 ${SYM_TOL} Å）。</p>
+      <p><b>構造式・投影式</b><br>構造式の配置は OpenChemLib による 2D 座標、投影式は表示中の 3D 座標から描きます。ベンゼン環の比率は chemshortcut パッケージ（寺田侑祐氏、MIT License）に合わせています。</p>
+      <p><b>電子</b><br>σ・π の電子雲、孤立電子対の向き、共鳴構造は、価電子の数と結合から描いた模式図です。量子化学計算の結果ではありません。</p>
+      <p><b>反応</b><br>教科書にある反応を、一般に認められている反応機構の段階に分けて登録しています。原子の動きは各段階の前後の形をなめらかにつないだ模式図で、量子化学計算の結果ではありません。反応エンタルピーは、標準生成エンタルピーのデータがあればそこから、なければ平均の結合エネルギーから求めます。グラフの中間体と遷移状態の高さは模式です。</p>
+      <p><b>極性</b><br>結合モーメントの代表値をベクトルとして足し合わせています。気体の実測値がわかる分子では、大きさに実測値を使います。</p>
+      <p><b>結晶</b><br>イオン半径は Shannon の結晶半径、金属は原子間距離の半分です。格子定数は球が接する条件から求めるので、実測値とは少し違います。</p>
       <p><b>大きさ</b><br>球はファンデルワールス半径（Bondi）の倍率、棒は半径 Å で指定します。</p></div>`;
   } else {
     if (!S.model) { box.innerHTML = '<h4>組成</h4><div class="sl-empty">分子を表示すると元素組成が出ます</div>'; return; }
@@ -1401,6 +1476,7 @@ function renderSide() {
     box.innerHTML = '<h4>組成（表示中の原子）</h4>' + hillOrder(c).map((e) =>
       `<div class="comp"><span class="ball" style="background:${Chem.color(e)}"></span><span class="el">${e}</span>${esc(Chem.ELEM_JA[e] || '')}<span class="ct">${c[e]}</span></div>`).join('');
   }
+  box.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', () => { $('#cands').hidden = true; Extras.load(b.dataset.x); }));
   box.querySelectorAll('[data-saved]').forEach((b) => b.addEventListener('click', () => loadSaved(+b.dataset.saved)));
   box.querySelectorAll('[data-cid]').forEach((b) => b.addEventListener('click', () => {
     $('#cands').hidden = true;
@@ -1473,7 +1549,8 @@ function applyTheme(t) {
 
 /* ===== PNG 保存（ラベルも合成） ===== */
 function savePNG() {
-  if (!S.cur) return;
+  if (Flat.covering) { Flat.savePNG(); return; }
+  if (!S.cur && !Crystal.active) return;
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas');
@@ -1495,7 +1572,7 @@ function savePNG() {
     }
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png');
-    a.download = `${S.cur.ja || S.cur.p.Title || 'molecule'}.png`;
+    a.download = `${Crystal.active ? Crystal.name : Rx.active ? Rx.name : S.cur.ja || S.cur.p.Title || 'molecule'}.png`;
     a.click();
   };
   img.src = viewer.pngURI();
@@ -1504,11 +1581,12 @@ function savePNG() {
 /* ===== イベント ===== */
 let setClick = () => {};
 // 原子をタップしたときの動作は、開いているタブで決まる
-const TAB_MODE = { measure: 'measure', stereo: 'plane', build: 'build' };
+const TAB_MODE = { measure: 'measure', stereo: 'plane', build: 'build', electron: 'electron' };
 const MODE_HINT = {
   measure: ['#i-ruler', '原子をタップして計測'],
   plane: ['#i-mirror', '原子をタップして対称要素の原子を選ぶ'],
-  build: ['#i-hammer', '原子や空いた所をタップして編集']
+  build: ['#i-hammer', '原子や空いた所をタップして編集'],
+  electron: ['#i-electron', '原子をタップして価電子を見る']
 };
 let setSheet = () => {};
 function bind() {
@@ -1524,11 +1602,29 @@ function bind() {
   tsh.addEventListener('change', () => { S.set.symNoH = tsh.checked; saveSettings(); renderPlanes(); if (S.sym) runSymmetry(true); });
 
   $$('.tab').forEach((t) => t.addEventListener('click', () => {
+    if (t.dataset.tab !== 'crystal') Crystal.close();
+    if (t.dataset.tab !== 'reaction') Rx.onTab(false);
     setClick(TAB_MODE[t.dataset.tab] || 'rotate');
     $$('.tab').forEach((x) => x.classList.toggle('on', x === t));
     $$('.pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === t.dataset.tab));
     if (S.sheet !== 'open') setSheet('open');
+    // 選んだタブと、その両隣が見えるように動かす
+    const box = t.parentElement;
+    box.scrollTo({ left: t.offsetLeft - (box.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+    Flat.onTab(t.dataset.tab);
+    Torsion.onTab(t.dataset.tab);
+    if (t.dataset.tab === 'crystal') Crystal.open();
+    if (t.dataset.tab === 'reaction') Rx.onTab(true);
   }));
+  tidyChips();
+  new MutationObserver(() => { cancelAnimationFrame(tidyRaf); tidyRaf = requestAnimationFrame(tidyChips); }).observe($('.panes'), { childList: true, subtree: true });
+  new ResizeObserver(tidyChips).observe($('.panes'));
+  // タブの列：パソコンのホイールでも横に送れるようにし、隠れている側の端をぼかす
+  const tabs = $('.tabs');
+  const edge = () => { const m = tabs.scrollWidth - tabs.clientWidth; tabs.classList.toggle('more-l', tabs.scrollLeft > 4); tabs.classList.toggle('more-r', tabs.scrollLeft < m - 4); };
+  tabs.addEventListener('scroll', edge, { passive: true });
+  tabs.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); tabs.scrollLeft += e.deltaY; } }, { passive: false });
+  new ResizeObserver(edge).observe(tabs);
   // スマホのシート：開く → 小さく → 隠す。つまみのタップで開く／小さくを切り替え、上下にスワイプで段階を移る
   const SHEET = ['open', 'min', 'hidden'];
   setSheet = (state) => {
@@ -1567,6 +1663,7 @@ function bind() {
     if (S.model) { drawShapes(); viewer.render(); }
     LB.dirty = true;
   };
+  Flat.bind(); Crystal.bind(); Rx.bind(); Polar.bind();
   $$('[data-mk]').forEach((b) => b.addEventListener('click', () => addElement(b.dataset.mk)));
   $('#planeSelClear').addEventListener('click', () => { S.planeSel = []; renderPlanes(); drawShapes(); viewer.render(); LB.dirty = true; });
   $('#symFind').addEventListener('click', () => {
@@ -1588,7 +1685,10 @@ function bind() {
 
   $('#cZoomIn').addEventListener('click', () => viewer.zoom(1.25, 250));
   $('#cZoomOut').addEventListener('click', () => viewer.zoom(0.8, 250));
-  $('#cReset').addEventListener('click', () => { viewer.zoomTo(undefined, 400); setTimeout(() => viewer.zoom(0.9, 200), 420); });
+  $('#cReset').addEventListener('click', () => {
+    if (Crystal.active) { Crystal.draw({ fit: true }); return; }
+    if (Rx.active) { Rx.fit(); return; }
+    viewer.zoomTo(undefined, 400); setTimeout(() => viewer.zoom(0.9, 200), 420); });
   $('#cSpin').addEventListener('click', (e) => {
     S.spin = !S.spin;
     LiquidGlass.setMotion(S.spin);
@@ -1621,6 +1721,7 @@ function bind() {
 
 function fromHash() {
   const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('x') && Extras.DB[h.get('x')]) { if (h.get('x') !== S.cur?.key) Extras.load(h.get('x')); return true; }
   if (h.get('cid')) { if (+h.get('cid') !== S.cur?.cid) loadCid(+h.get('cid')); return true; }
   if (h.get('q')) { $('#q').value = h.get('q'); search(h.get('q')); return true; }
   return false;
@@ -1678,6 +1779,7 @@ function afterEdit({ relax = autoRelax(), mmff = autoRelax() } = {}) {
 
 // 作成中の分子を表示する。OpenChemLib が解釈できれば立体化学・MMFF94s も使う
 function showBuilt({ resetView = false, mmff = false } = {}) {
+  leaveCrystal(); Rx.leave(); Flat.reset();
   const m = BS.mol;
   const counts = Builder.counts(m);
   S.strained = new Set(Builder.strained(m));
@@ -1884,7 +1986,28 @@ function bindBuilder() {
   });
 }
 
-// 角度のスライダー（値は下に表示し、手入力はしない）
+// 選択肢のボタンを、文字が収まる範囲でいちばん多い列数の格子に並べる。長いものは 2 列ぶんを使う
+let tidyRaf = 0;
+const tidyCtx = document.createElement('canvas').getContext('2d');
+function tidyChips() {
+  const p = $('.panes'), cs = getComputedStyle(p), W0 = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), gap = 8;
+  if (W0 < 100) return;
+  $$('.panes :is(.presets, .ring-ctl)').forEach((box) => {
+    const L = [...box.children], W = W0 - (box.closest('.item, .size-card') ? 32 : 0), sig = `${W}|${L.map((b) => b.textContent).join('|')}`;
+    if (box._sig === sig || !L.length) return;
+    box._sig = sig;
+    tidyCtx.font = `600 13px ${getComputedStyle(document.body).fontFamily}`;
+    const w = L.map((b) => tidyCtx.measureText(b.textContent).width + 20);
+    let n = 5;
+    for (; n > 2; n--) { const c = (W - gap * (n - 1)) / n, over = w.filter((x) => x > c); if (!over.length || (n < 4 && over.length <= L.length * 0.2 && over.every((x) => x <= 2 * c + gap))) break; }
+    while (n > 2 && L.length > n && Math.ceil(L.length / (n - 1)) === Math.ceil(L.length / n)) n--;   // 行の数が同じなら、余りの少ない列数にする
+    const c = (W - gap * (n - 1)) / n;
+    box.style.setProperty('--n', n);
+    L.forEach((b, i) => b.classList.toggle('wide', w[i] > c));
+  });
+}
+
+// 角度のスライダー（値は見出しの右に表示し、手入力はしない）
 function angleSlider(label, note, attr, min, max, val) {
   return `<div class="angle"><div class="sc-head"><span>${label}</span><small>${note}</small></div>
     <input type="range" ${attr} min="${min}" max="${max}" step="1" value="${Math.round(val)}" aria-label="${label}">
@@ -1989,7 +2112,7 @@ async function convertToMeso() {
     // OH や CH₃ の向きは対称性を崩しやすいので、水素を除いて対称要素を示す
     S.set.symNoH = true; $('#tSymH').checked = true; saveSettings();
     S.symShow = true; runSymmetry(true); $('#symFind span').textContent = '検出結果を消す';
-    toast('メソ体に変えました', conf.sym ? `対称要素を緑で示しています（この配座は最も安定な配座より ${conf.dE.toFixed(1)} kcal/mol 高い）。` : '対称性の見える配座は見つかりませんでした。結合を回すと対称面が現れます。', 'ok');
+    toast('メソ体に変えました', conf.sym ? `対称要素を緑で示しています（この配座は最も安定な配座より ${kJ(conf.dE)} kJ/mol 高い）。` : '対称性の見える配座は見つかりませんでした。結合を回すと対称面が現れます。', 'ok');
   });
 }
 const bitCount = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -2002,6 +2125,7 @@ async function symmetricConformer(mol) {
   for (let k = 0; k < 24; k++) {
     const m = cg.getNextConformerAsMolecule(null);
     if (!m) break;
+    if (!Chem.sameEZ(mol, m)) continue;
     const E = minimise(m) ?? 0;
     const X = getXYZ(m);
     const heavy = X.map((p, i) => ({ e: m.getAtomLabel(i), p })).filter((a) => a.e !== 'H');

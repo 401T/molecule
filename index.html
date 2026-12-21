@@ -14,19 +14,29 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Molecule">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=202611021341-fdd990d">
+<link rel="stylesheet" href="style.css?v=202612211525-f387f4a">
 <script>
   // Mac アプリ（Electron）として開いたときは、ウインドウの枠を内容に合わせる
   if (/Electron\//.test(navigator.userAgent)) document.documentElement.classList.add('app');
 </script>
 <!-- ライブラリは同梱版を使う（外部の配信サーバーに頼らず、オフラインでも動く） -->
-<script src="vendor/3Dmol-min.js?v=202611021341-fdd990d" defer></script>
-<script src="vendor/openchemlib-full.js?v=202611021341-fdd990d" defer></script>
-<script src="data/samples.js?v=202611021341-fdd990d" defer></script>
-<script src="chem.js?v=202611021341-fdd990d" defer></script>
-<script src="builder.js?v=202611021341-fdd990d" defer></script>
-<script src="glass.js?v=202611021341-fdd990d" defer></script>
-<script src="app.js?v=202611021341-fdd990d" defer></script>
+<script src="vendor/3Dmol-min.js?v=202612211525-f387f4a" defer></script>
+<script src="vendor/openchemlib-full.js?v=202612211525-f387f4a" defer></script>
+<script src="data/samples.js?v=202612211525-f387f4a" defer></script>
+<script src="chem.js?v=202612211525-f387f4a" defer></script>
+<script src="builder.js?v=202612211525-f387f4a" defer></script>
+<script src="electron.js?v=202612211525-f387f4a" defer></script>
+<script src="extras.js?v=202612211525-f387f4a" defer></script>
+<script src="flat.js?v=202612211525-f387f4a" defer></script>
+<script src="crystal.js?v=202612211525-f387f4a" defer></script>
+<script src="torsion.js?v=202612211525-f387f4a" defer></script>
+<script src="mech.js?v=202612211525-f387f4a" defer></script>
+<script src="react.js?v=202612211525-f387f4a" defer></script>
+<script src="energy.js?v=202612211525-f387f4a" defer></script>
+<script src="lab.js?v=202612211525-f387f4a" defer></script>
+<script src="polar.js?v=202612211525-f387f4a" defer></script>
+<script src="glass.js?v=202612211525-f387f4a" defer></script>
+<script src="app.js?v=202612211525-f387f4a" defer></script>
 </head>
 <body>
 <svg id="lgDefs" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
@@ -70,6 +80,11 @@
     <symbol id="i-addhome" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+    <symbol id="i-hex" viewBox="0 0 24 24"><path d="M12 3.2 19.6 7.6v8.8L12 20.8l-7.6-4.4V7.6z"/><path d="M12 6.6 16.6 9.3M16.6 14.7 12 17.4M7.4 9.3v5.4"/></symbol>
+    <symbol id="i-electron" viewBox="0 0 24 24"><circle cx="8" cy="12" r="5.3"/><circle cx="16" cy="12" r="5.3"/><circle cx="12" cy="10.2" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="13.8" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lattice" viewBox="0 0 24 24"><path d="M5 8.5h10.5V19H5zM8.5 5H19v10.5M5 8.5 8.5 5M15.500 8.5 19 5M15.500 19l3.500-3.500"/><circle cx="5" cy="8.500" r="1.600" fill="currentColor"/><circle cx="15.500" cy="8.500" r="1.600" fill="currentColor"/><circle cx="5" cy="19" r="1.600" fill="currentColor"/><circle cx="15.500" cy="19" r="1.600" fill="currentColor"/><circle cx="19" cy="5" r="1.200" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.500v13M15.500 5.500v13"/></symbol>
     <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9 4.5v15"/></symbol>
   </defs>
 </svg>
@@ -79,6 +94,7 @@
   <div class="backdrop"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
   <div id="viewer" class="viewer" aria-label="分子の3Dビュー"></div>
   <div id="labels" class="labels" aria-hidden="true"></div>
+  <div class="flat" id="flat" hidden><div class="flat-pic" id="flatPic" role="img" aria-label="構造式"></div><p class="flat-sub" id="flatSub"></p></div>
   <div class="edge-top" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="vis-area" id="visArea" aria-hidden="true"></div>
   <div class="empty" id="empty">
@@ -172,10 +188,14 @@
   <button class="grabber" id="grab" type="button" aria-label="パネルの開閉"></button>
   <div class="tabs" role="tablist" data-lens>
     <button class="tab on" data-tab="view" role="tab"><svg><use href="#i-cube"/></svg><span>表示</span></button>
+    <button class="tab" data-tab="formula" role="tab"><svg><use href="#i-hex"/></svg><span>構造式</span></button>
+    <button class="tab" data-tab="electron" role="tab"><svg><use href="#i-electron"/></svg><span>電子</span></button>
     <button class="tab" data-tab="build" role="tab"><svg><use href="#i-hammer"/></svg><span>作成</span></button>
     <button class="tab" data-tab="stereo" role="tab"><svg><use href="#i-mirror"/></svg><span>立体</span></button>
     <button class="tab" data-tab="conf" role="tab"><svg><use href="#i-chair"/></svg><span>配座</span></button>
     <button class="tab" data-tab="measure" role="tab"><svg><use href="#i-ruler"/></svg><span>計測</span></button>
+    <button class="tab" data-tab="reaction" role="tab"><svg><use href="#i-flask"/></svg><span>反応</span></button>
+    <button class="tab" data-tab="crystal" role="tab"><svg><use href="#i-lattice"/></svg><span>結晶</span></button>
     <button class="tab" data-tab="info" role="tab"><svg><use href="#i-doc"/></svg><span>情報</span></button>
   </div>
 
@@ -214,6 +234,88 @@
         <label class="row tg"><span>不斉中心の強調</span><input type="checkbox" id="tStereo" checked><span class="sw"></span></label>
         <label class="row tg"><span>ファンデルワールス表面</span><input type="checkbox" id="tSurf"><span class="sw"></span></label>
       </div>
+    </div>
+
+    <!-- 構造式 -->
+    <div class="pane" data-pane="formula">
+      <h3>構造式</h3>
+      <div class="seg" id="fKind1" data-lens><button type="button" data-k="condensed">簡略</button><button type="button" data-k="skeletal">骨格</button><button type="button" data-k="full">すべて</button><button type="button" data-k="view">楔形</button></div>
+      <h3>投影式</h3>
+      <div class="stack">
+      <div class="seg" id="fKind2" data-lens><button type="button" data-k="fischer">フィッシャー</button><button type="button" data-k="newman">ニューマン</button><button type="button" data-k="sawhorse">のこぎり台</button></div>
+      <div class="seg" id="fKind3" data-lens><button type="button" data-k="haworth">ハース</button><button type="button" data-k="chair">いす形</button></div>
+      </div>
+      <div id="fCtl"></div>
+      <div id="fHRow"><h3>置換基</h3><div class="group"><label class="row tg"><span>水素も書く</span><input type="checkbox" id="tFH"><span class="sw"></span></label></div></div>
+      <div id="fRingOpt">
+        <h3>ベンゼン環</h3>
+        <div class="seg" id="fRingSeg" data-lens><button type="button" data-ring="kekule">ケクレ構造</button><button type="button" data-ring="circle">円で表す</button></div>
+        <div class="group"><label class="row tg"><span>二重結合を入れ替える</span><input type="checkbox" id="tFFlip"><span class="sw"></span></label></div>
+      </div>
+      <div id="fOpt">
+        <h3>描き方</h3>
+        <div class="seg" id="fTurnSeg" data-lens><button type="button" data-turn="v">縦向き</button><button type="button" data-turn="h">横向き</button></div>
+        <div class="group">
+          <label class="row tg"><span>くさびで立体を示す</span><input type="checkbox" id="tWedge"><span class="sw"></span></label>
+          <label class="row tg"><span>配位結合を矢印で示す</span><input type="checkbox" id="tFDat"><span class="sw"></span></label>
+          <label class="row tg"><span>元素を色で分ける</span><input type="checkbox" id="tFColor"><span class="sw"></span></label>
+        </div>
+      </div>
+      <h3>画面と書き出し</h3>
+      <div class="group"><label class="row tg"><span>3D と並べて表示</span><input type="checkbox" id="tSplit1"><span class="sw"></span></label></div>
+      <div class="group actions">
+        <button class="row action" type="button" id="fSVG"><svg><use href="#i-share"/></svg><span>図を保存（SVG）</span></button>
+        <button class="row action" type="button" id="fTex"><svg><use href="#i-doc"/></svg><span>LaTeX をコピー</span></button>
+      </div>
+      <div class="verdict sm tex" id="texOut" hidden></div>
+      <p class="footnote">ベンゼン環と C=C は <a href="https://github.com/doraTeX/chemshortcut" target="_blank" rel="noopener">chemshortcut</a>、そのほかは chemfig の命令で書き出します。</p>
+      <h3>例</h3>
+      <div class="presets left" id="fEx"></div>
+    </div>
+
+    <!-- 電子 -->
+    <div class="pane" data-pane="electron">
+      <h3>画面</h3>
+      <div class="seg" id="eStage" data-lens><button type="button" data-stage="3d">立体</button><button type="button" data-stage="lewis">電子式</button><button type="button" data-stage="reso">共鳴</button></div>
+      <div class="group"><label class="row tg"><span>電子式・共鳴を 3D と並べる</span><input type="checkbox" id="tSplit2"><span class="sw"></span></label></div>
+      <h3>結合の種類</h3>
+      <div class="verdict" id="eSum"></div>
+      <div class="list" id="eAtom"></div>
+      <h3>σ 結合と π 結合（立体）</h3>
+      <div class="seg" id="orbSeg" data-lens><button type="button" data-orb="none">なし</button><button type="button" data-orb="sigma">σ</button><button type="button" data-orb="pi">π</button><button type="button" data-orb="both">σ と π</button></div>
+      <h3>π 結合の描き方</h3>
+      <div class="seg" id="piSeg" data-lens><button type="button" data-pi="bond">結合ごと</button><button type="button" data-pi="p">p 軌道</button><button type="button" data-pi="cloud">環に広げる</button></div>
+      <h3>価電子（立体）</h3>
+      <div class="group">
+        <label class="row tg"><span>孤立電子対</span><input type="checkbox" id="tLone"><span class="sw"></span></label>
+        <label class="row tg"><span>共有電子対</span><input type="checkbox" id="tPairs"><span class="sw"></span></label>
+        <label class="row tg"><span>配位結合を矢印で示す</span><input type="checkbox" id="tDat"><span class="sw"></span></label>
+      </div>
+      <p class="footnote">点の色は、その電子を出した原子の色です。配位結合では 2 個とも同じ色になります。</p>
+      <div class="list" id="datList"></div>
+      <h3>極性（立体）</h3>
+      <div class="group">
+        <label class="row tg"><span>結合の極性</span><input type="checkbox" id="tBondDip"><span class="sw"></span></label>
+        <label class="row tg"><span>分子全体の極性</span><input type="checkbox" id="tMolDip"><span class="sw"></span></label>
+        <label class="row tg"><span>δ+ と δ−</span><input type="checkbox" id="tDelta"><span class="sw"></span></label>
+      </div>
+      <div class="verdict" id="pSum"></div>
+      <div class="list" id="pList"></div>
+      <p class="footnote">矢印は正の側（δ+）から負の側（δ−）へ向けて、長さを極性の大きさに比例させています。物理で使う双極子モーメントの向きは、これと逆です。</p>
+      <h3>例：極性</h3><div class="presets left" id="eEx4"></div>
+      <h3>結合ができるまで（電子式）</h3>
+      <div class="size-list"><div class="size-card"><div class="sc-head"><span>原子を近づける</span><small>価電子を出し合って電子対をつくる</small></div><input type="range" id="s-form" min="0" max="100" step="1" value="100" aria-label="原子を近づける"><output class="sc-value" id="v-form"></output></div></div>
+      <div class="group actions"><button class="row action" type="button" id="formPlay"><svg><use href="#i-play"/></svg><span>結合のできかたを見る</span></button></div>
+      <div class="group"><label class="row tg"><span>原子ごとの電子を囲む</span><input type="checkbox" id="tOctet"><span class="sw"></span></label></div>
+      <h3>共鳴</h3>
+      <div class="group actions"><button class="row action" type="button" id="resoPlay"><svg><use href="#i-play"/></svg><span>共鳴を動かす</span></button></div>
+      <div class="size-list"><div class="size-card"><div class="sc-head"><span>動く速さ</span><small>電子対の動きを矢印で示します</small></div><input type="range" id="s-reso" min="0.3" max="2.5" step="0.1" value="1" aria-label="動く速さ"><output class="sc-value" id="v-reso"></output></div></div>
+      <div class="group"><label class="row tg"><span>寄与の小さい構造も含める</span><input type="checkbox" id="tMinor"><span class="sw"></span></label></div>
+      <div class="list" id="resoList"></div>
+      <p class="footnote">共鳴は、分子が構造の間を行き来する現象ではありません。動きは、電子対の数え方の違いを見せるためのものです。</p>
+      <h3>例：σ と π</h3><div class="presets left" id="eEx3"></div>
+      <h3>例：配位結合・錯イオン</h3><div class="presets left" id="eEx1"></div>
+      <h3>例：共鳴</h3><div class="presets left" id="eEx2"></div>
     </div>
 
     <!-- 作成 -->
@@ -309,6 +411,7 @@
     <div class="pane" data-pane="conf">
       <h3>エネルギー（MMFF94s）</h3>
       <div class="energy" id="energy"><b>—</b><span></span></div>
+      <div id="tConf"></div>
       <h3>環の配座（Cremer–Pople 解析）</h3>
       <div class="list" id="ringList"></div>
       <h3>配座探索</h3>
@@ -328,6 +431,93 @@
       <div class="mres" id="mRes"></div>
       <div id="dihCtl"></div>
       <div class="group actions"><button class="row action danger" type="button" id="mClear"><svg><use href="#i-xmark"/></svg><span>選択を解除</span></button></div>
+    </div>
+
+    <!-- 結晶 -->
+    <div class="pane" data-pane="reaction">
+      <div id="rNow" hidden>
+        <h3 id="rTitle"></h3>
+        <div class="verdict" id="rEq"></div>
+        <div class="presets left rx-pick" id="rPick"></div>
+        <h3 id="rSiteH">できる位置</h3>
+        <div class="presets left" id="rSite"></div>
+        <h3>再生</h3>
+        <div class="stack">
+          <button class="btn filled block" type="button" id="rPlay"><svg><use href="#i-play"/></svg><span>再生</span></button>
+          <div class="size-list"><div class="size-card"><div class="sc-track"><input type="range" id="rTime" min="0" max="1000" step="1" value="0" aria-label="反応の進み具合"></div></div></div>
+          <div class="seg" id="rSpeed" data-lens><button type="button" data-sp="0.4">ゆっくり</button><button type="button" data-sp="1" class="on">標準</button><button type="button" data-sp="2">速く</button></div>
+        </div>
+        <h3 id="rMechH">反応機構</h3>
+        <div class="list" id="rMech"></div>
+        <p class="footnote" id="rMechN"></p>
+        <h3>エネルギー</h3>
+        <div class="verdict" id="rDH"></div>
+        <div class="seg rx-seg" id="rGraph" data-lens><button type="button" data-g="path" class="on">反応の進み方</button><button type="button" data-g="form">生成エンタルピー</button><button type="button" data-g="bond">結合エネルギー</button></div>
+        <div class="rx-en" id="rEn"></div>
+        <p class="footnote" id="rEnN"></p>
+        <h3>できる物質</h3>
+        <div class="list" id="rOut"></div>
+        <h3>結合の組み変え</h3>
+        <div class="verdict rx-heat" id="rHeat"></div>
+        <p class="footnote" id="rHeatN"></p>
+        <div class="group actions"><button class="row action" type="button" id="rBack"><svg><use href="#i-undo"/></svg><span>もとの分子に戻る</span></button></div>
+      </div>
+      <h3 id="rListH">起こせる反応</h3>
+      <div class="list" id="rList"></div>
+      <h3>反応の例</h3>
+      <div class="presets left" id="rEx"></div>
+      <p class="footnote">原子の動きは、反応の前後の形をつないだ模式図です。赤は切れる結合、緑はできる結合、紫の矢印は電子の動きを表します。</p>
+    </div>
+    <div class="pane" data-pane="crystal">
+      <div id="cList"></div>
+      <h3>表示</h3>
+      <div class="stack">
+      <div class="seg" id="cStyle" data-lens><button type="button" data-style="cut">切り取り</button><button type="button" data-style="full">球</button><button type="button" data-style="ball">球と棒</button></div>
+      <div class="seg" id="cRange" data-lens><button type="button" data-range="1">単位格子</button><button type="button" data-range="2">2×2×2</button><button type="button" data-range="3">3×3×3</button><button type="button" data-range="hex">六角柱</button></div>
+      </div>
+      <h3>この結晶</h3>
+      <div class="verdict" id="cInfo"></div>
+      <h3>イオン・原子の半径</h3>
+      <div class="group"><label class="row tg"><span>球が接する格子にする</span><input type="checkbox" id="cAuto" checked><span class="sw"></span></label></div>
+      <div class="size-list" id="cRadius"></div>
+      <div class="list" id="cRatio"></div>
+      <div class="group actions"><button class="row action" type="button" id="cReset2"><svg><use href="#i-undo"/></svg><span>もとの半径に戻す</span></button></div>
+      <h3>隙間</h3>
+      <div class="group"><label class="row tg"><span>隙間を表示</span><input type="checkbox" id="tVoid"><span class="sw"></span></label></div>
+      <div id="cHost"></div>
+      <div class="list" id="cVoidList"></div>
+      <h3>隙間に入るイオン</h3>
+      <div class="group"><label class="row tg"><span>選んだ隙間に入れてみる</span><input type="checkbox" id="tGuest"><span class="sw"></span></label></div>
+      <div class="size-list" id="cGuestSl"></div>
+      <div class="list" id="cGuest"></div>
+      <div class="list" id="cFit"></div>
+      <p class="footnote">「＋」の数字は、入れるために格子を広げる割合の目安です。行をタップすると、その大きさで入れてみます。H・C・N は原子としての半径です。</p>
+      <h3>平面で切断</h3>
+      <div class="group"><label class="row tg"><span>平面で切る</span><input type="checkbox" id="tCut"><span class="sw"></span></label><label class="row tg"><span>反対側を残す</span><input type="checkbox" id="tFlip"><span class="sw"></span></label></div>
+      <div class="seg" id="cMiller" data-lens><button type="button" data-m="1,0,0">(100)</button><button type="button" data-m="1,1,0">(110)</button><button type="button" data-m="1,1,1">(111)</button></div>
+      <div class="group"><div class="row" id="cHkl"><span>h k l</span><input class="inline-input hkl" type="number" step="any" aria-label="h"><input class="inline-input hkl" type="number" step="any" aria-label="k"><input class="inline-input hkl" type="number" step="any" aria-label="l"></div></div>
+      <div class="group actions">
+        <button class="row action" type="button" id="cViewCut"><svg><use href="#i-plane"/></svg><span>今の向きに垂直な面で切る</span></button>
+        <button class="row action" type="button" id="cFace"><svg><use href="#i-scope"/></svg><span>切り口を正面から見る</span></button>
+      </div>
+      <div class="size-list" id="cPos"></div>
+      <p class="footnote" id="cCutNote"></p>
+      <div class="verdict sm" id="cSection"></div>
+      <h3>結晶格子を作る</h3>
+      <div class="group actions"><button class="row action" type="button" id="cMake"><svg><use href="#i-hammer"/></svg><span>この結晶をもとに作る</span></button></div>
+      <div id="cEdit" hidden>
+        <div class="group"><label class="row field-row"><span>名前</span><input class="inline-input wide" id="cName" autocomplete="off"></label></div>
+        <h3>格子定数</h3>
+        <div class="group cells" id="cCell"></div>
+        <h3>原子の位置（元素・x・y・z）</h3>
+        <div class="list" id="cAtoms"></div>
+        <div class="group actions">
+          <button class="row action" type="button" id="cAdd"><svg><use href="#i-plus"/></svg><span>原子を加える</span></button>
+          <button class="row action" type="button" id="cSave"><svg><use href="#i-addhome"/></svg><span>結晶を保存</span></button>
+          <button class="row action danger" type="button" id="cDel"><svg><use href="#i-trash"/></svg><span>この結晶を削除</span></button>
+        </div>
+        <p class="footnote">位置は辺の長さを 1 とした座標です。1/3 のような分数でも入力できます。</p>
+      </div>
     </div>
 
     <!-- 情報 -->
