@@ -113,7 +113,7 @@ const Polar = (() => {
   function bind() {
     const T = [['#tBondDip', 'bondDip'], ['#tMolDip', 'molDip'], ['#tDelta', 'delta']];
     // 電子式や共鳴の画面のままでは見えないので、矢印を出したら立体に切り替える
-    const solid = () => { if (S.set.eStage !== '3d' && !S.set.split) $('#eStage [data-stage="3d"]').click(); };
+    const solid = () => { if (S.set.eStage !== '3d' && (!S.set.split || S.set.eStage === 'orient')) $('#eStage [data-stage="3d"]').click(); };
     const go = () => { saveSettings(); applyStyle(); LB.dirty = true; };
     T.forEach(([id, k]) => { const el = $(id); el.checked = S.set[k]; el.addEventListener('change', () => { S.set[k] = el.checked; if (el.checked) solid(); go(); }); });
     Extras.chips('#eEx4', EX);

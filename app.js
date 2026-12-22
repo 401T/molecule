@@ -48,7 +48,7 @@ const DEFAULTS = {
   showH: true, multi: true, stereo: true, surface: false, planeGrid: 0.6, planeMark: true, glass: true, symNoH: false,
   // 構造式・電子
   fKind: 'condensed', fRing: 'kekule', fTurn: 'v', fFlip: false, fDative: true, fColor: false, fH: true, wedge: true, split: false,
-  eStage: '3d', orb: 'none', piStyle: 'bond', lone: false, pairs: false, dative: true, octet: false, minor: true, resoSpeed: 1,
+  eStage: '3d', resoCloud: true, orb: 'none', piStyle: 'bond', lone: false, pairs: false, dative: true, octet: false, minor: true, resoSpeed: 1,
   bondDip: false, molDip: false, delta: false
 };
 
@@ -306,14 +306,17 @@ try { if ('OffscreenCanvas' in window) window.OffscreenCanvas = undefined; } cat
             const out = src.includes('glFragColor') ? 'glFragColor' : 'gl_FragColor', end = src.lastIndexOf('}');
             src = src.slice(0, end).replace(decl, '$&\n$1 vec3 vCloudN;\n$1 vec3 vCloudP;') + `
     if (opacity > 0.93 && opacity < 0.95) {
+      // 薄い膜に包まれた雲：正面は透けて中の棒が見え、縁に色がたまる。光は左上の主光と、反対側の弱い照り返し
       vec3 cn = normalize(vCloudN), cv = normalize(-vCloudP);
       float facing = dot(cn, cv);
       if (facing <= 0.0) discard;
-      float k = (opacity - 0.93) / 0.02, rim = pow(1.0 - facing, 1.7);
+      float k = (opacity - 0.93) / 0.02, rim = pow(1.0 - facing, 2.1);
       vec3 cl = normalize(vec3(-0.35, 0.65, 0.7));
-      float lit = 0.5 + 0.5 * dot(cn, cl), spec = pow(max(dot(cn, normalize(cl + cv)), 0.0), 70.0);
-      vec3 cc = vColor * (0.86 + 0.2 * lit) + vec3(0.10 * lit + 0.55 * spec);
-      ${out} = vec4(min(cc, vec3(1.0)), clamp((0.16 + 0.34 * k) + 0.55 * rim + 0.4 * spec, 0.0, 0.96));
+      float lit = 0.5 + 0.5 * dot(cn, cl), hv = max(dot(cn, normalize(cl + cv)), 0.0), spec = pow(hv, 120.0) * 0.85 + pow(hv, 14.0) * 0.16;
+      float back = pow(max(dot(cn, normalize(vec3(0.6, -0.55, 0.45) + cv)), 0.0), 30.0) * 0.22;
+      vec3 film = 0.5 + 0.5 * cos(6.2832 * (facing * 1.1 + vec3(0.0, 0.33, 0.67)));
+      vec3 cc = vColor * (0.90 + 0.30 * lit) + vec3(0.07 * lit + spec + back) + (film - 0.5) * 0.10 * rim;
+      ${out} = vec4(min(cc, vec3(1.0)), clamp((0.12 + 0.30 * k) * (0.75 + 0.35 * lit) + 0.62 * rim + 0.6 * spec + back, 0.0, 0.97));
     }
 }`;
           }
@@ -398,7 +401,7 @@ function dispRadius(e) {
     case 'sphere': return Chem.vdw(e) * st.fill * (e === 'H' ? st.hScale : 1);
     case 'stick': return st.stick;
     case 'line': return 0.08;
-    default: return Chem.vdw(e) * st.sphere * (e === 'H' ? st.hScale : 1);
+    default: return Chem.vdw(e) * st.sphere * (e === 'H' ? st.hScale : 1) * (Orient.telling ? 0.7 : 1);   // 手の動きを説明する間は、球を小さくして結合を長く見せる
   }
 }
 
@@ -407,17 +410,20 @@ function applyStyle() {
   if (!S.model || Crystal.active) return;
   const st = S.set, single = !st.multi;
   const elems = [...new Set(S.atoms.map((a) => a.elem))];
-  Electron.replaceSticks();
+  const own = Flow.own();   // 結合の棒は flow.js が描く（原子が多いときは 3Dmol.js に任せる）
+  if (!own) Electron.replaceSticks();
   for (const e of elems) {
     const r = dispRadius(e);
     let spec;
     if (st.style === 'sphere') spec = { sphere: { radius: r, colorscheme: 'Jmol' } };
+    else if (own) spec = { sphere: { radius: r, colorscheme: 'Jmol' } };
     else if (st.style === 'stick') spec = { stick: { radius: st.stick, singleBonds: single, colorscheme: 'Jmol' } };
     else if (st.style === 'line') spec = { line: { colorscheme: 'Jmol' }, sphere: { radius: 0.08, colorscheme: 'Jmol' } };
     else spec = { sphere: { radius: r, colorscheme: 'Jmol' }, stick: { radius: st.stick, singleBonds: single, colorscheme: 'Jmol' } };
     if (e === 'H' && !st.showH) spec = {};
     S.model.setStyle({ elem: e }, spec);
   }
+  if (Orient.hid >= 0) S.model.setStyle({ index: Orient.hid }, {});   // E⁺ が付いて向きの変わった H は orient.js が描く
   viewer.removeAllSurfaces();
   if (st.surface) viewer.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.45, colorscheme: 'Jmol' }, {});
   drawShapes();
@@ -454,6 +460,8 @@ function drawShapes() {
     }
   });
   if (S.sym && S.symShow) S.sym.planes.forEach((pl) => drawPlane(null, '#03af7a', st.planeGrid, pl));
+  try { Flow.draw(); } catch (e) { console.error('bonds', e); }
+  try { Orient.draw(); } catch (e) { console.error('orient', e); }
   try { Electron.draw(); } catch (e) { console.error('electron', e); }
   try { Polar.draw(); } catch (e) { console.error('polar', e); }
 }
@@ -484,6 +492,7 @@ function drawPlane(P, colorHex, grid, given) {
 
 // 全体が収まるように表示し、小さな分子は 1 Å ≒ 60 px までに抑える
 function fitView() {
+  Flow.bar();   // 共鳴の操作が出るかどうかで、分子が見える領域が変わる
   viewer.zoomTo();
   // キャンバスは画面全体より大きいので、実際に画面に映る分子の大きさを測り、見えている領域に収まるよう合わせる
   // （キャンバスと見える領域の比で縮めると、縦長の画面では二重に縮んで小さくなりすぎる）
@@ -571,7 +580,7 @@ function drawLabels(view) {
     scr.push([a.x - off.left - scrollX, a.y - off.top - scrollY]); rad.push(Math.hypot(b.x - a.x, b.y - a.y));
     dep.push(rotq(q, Chem.add(S.X[i], mg))[2]);
   }
-  const shown = (i) => st.showH || S.atoms[i].elem !== 'H';
+  const shown = (i) => (st.showH || S.atoms[i].elem !== 'H') && i !== Orient.hid;
   const stereoMap = new Map(S.stereo.map((s) => [s.i, s]));
   const big = st.style === 'ballstick' || st.style === 'sphere';
   const order = [...Array(n).keys()].filter(shown).sort((a, b) => dep[b] - dep[a]);
@@ -591,12 +600,12 @@ function drawLabels(view) {
   const must = new Set([...(st.stereo ? S.stereo.map((s) => s.i) : []), ...S.strained]);
   const list = [...[...must].filter(shown), ...order.filter((i) => !must.has(i))];
   for (const i of list) {
-    const e = S.atoms[i].elem, s = st.stereo ? stereoMap.get(i) : null, warn = S.strained.has(i);
+    const e = S.atoms[i].elem, s = st.stereo ? stereoMap.get(i) : null, warn = S.strained.has(i), fq = Flow.badge(i);
     let text = '';
     if (st.labels === 'name' || (st.labels === 'heavy' && e !== 'H')) text = S.names[i];
     else if (st.labels === 'elem') text = e;
-    if ((s || warn) && !text) text = e;
-    if (!text || (!warn && occluded(i))) continue;   // 手前の球に隠れる原子のラベルは出さない（不斉中心は 3D の金色の輪で示す）
+    if ((s || warn || fq) && !text) text = e;
+    if (!text || (!warn && !fq && occluded(i))) continue;   // 手前の球に隠れる原子のラベルは出さない（不斉中心は 3D の金色の輪で示す）
     const fs = big ? Math.max(7, Math.min(16, rad[i] * 0.62)) * st.labelScale : 10 * st.labelScale;
     const hw = (text.length * 0.32 + (s ? 1.2 : 0)) * fs, hh = fs * 0.5;
     const ly = scr[i][1] - (big ? 0 : rad[i] + 8);
@@ -604,7 +613,7 @@ function drawLabels(view) {
     placed.push({ x: scr[i][0], y: ly, hw, hh });
     const el = labelEl(k++);
     const light = Chem.isLight(Chem.color(e));
-    const html = esc(text) + (s ? `<span class="st">*</span><span class="cip${s.pseudo ? ' pseudo' : ''}">${s.cip}</span>` : '') + (warn ? '<span class="warn">!</span>' : '');
+    const html = esc(text) + (s ? `<span class="st">*</span><span class="cip${s.pseudo ? ' pseudo' : ''}">${s.cip}</span>` : '') + (warn ? '<span class="warn">!</span>' : '') + fq;
     const cls = 'lb' + (big ? (light ? ' dark' : '') : ' pill');
     if (el.className !== cls) el.className = cls;
     if (el._h !== html) { el.innerHTML = html; el._h = html; }
@@ -1278,6 +1287,7 @@ function leaveCrystal() {
   document.querySelector('.tab[data-tab=view]').click();
 }
 function setMolecule(mol, sdf, cur) {
+  if (Lab.on) $('.tab[data-tab=view]').click();   // 実験の図を出している間に分子を選んだら、分子の表示に戻る
   leaveCrystal(); Rx.leave(); Flat.reset();
   S.mol = mol; S.mol0 = mol ? mol.getCompactCopy() : null; S.sdf = sdf;
   S.cur = cur;
@@ -1467,6 +1477,10 @@ function renderSide() {
       <p><b>構造式・投影式</b><br>構造式の配置は OpenChemLib による 2D 座標、投影式は表示中の 3D 座標から描きます。ベンゼン環の比率は chemshortcut パッケージ（寺田侑祐氏、MIT License）に合わせています。</p>
       <p><b>電子</b><br>σ・π の電子雲、孤立電子対の向き、共鳴構造は、価電子の数と結合から描いた模式図です。量子化学計算の結果ではありません。</p>
       <p><b>反応</b><br>教科書にある反応を、一般に認められている反応機構の段階に分けて登録しています。原子の動きは各段階の前後の形をなめらかにつないだ模式図で、量子化学計算の結果ではありません。反応エンタルピーは、標準生成エンタルピーのデータがあればそこから、なければ平均の結合エネルギーから求めます。グラフの中間体と遷移状態の高さは模式です。</p>
+      <p><b>配向性と電子の粒</b><br>置換基を、共鳴と誘起の効果で電子を与えるか引くかに分け、環のどの位置の電子が多いかを示します。粒の動きは、電子の移る向きを見るための表現で、実際の電子の軌跡ではありません。</p>
+      <p><b>実験台</b><br>試薬・触媒・温度を、登録した反応の条件と照らし合わせて判定します。登録していない組み合わせは「反応は起こりません」と表示されますが、実際に起こらないとは限りません。</p>
+      <p><b>気体</b><br>理想気体は状態方程式、実在気体はファンデルワールスの式で計算します。粒の数・大きさ・速さは見やすく変えています。</p>
+      <p><b>電池・電気分解</b><br>25 ℃ の標準電極電位と濃度から、起こる反応と起電力を求めます。過電圧、内部抵抗、溶けている酸素の影響は考えていません。</p>
       <p><b>極性</b><br>結合モーメントの代表値をベクトルとして足し合わせています。気体の実測値がわかる分子では、大きさに実測値を使います。</p>
       <p><b>結晶</b><br>イオン半径は Shannon の結晶半径、金属は原子間距離の半分です。格子定数は球が接する条件から求めるので、実測値とは少し違います。</p>
       <p><b>大きさ</b><br>球はファンデルワールス半径（Bondi）の倍率、棒は半径 Å で指定します。</p></div>`;
@@ -1549,6 +1563,7 @@ function applyTheme(t) {
 
 /* ===== PNG 保存（ラベルも合成） ===== */
 function savePNG() {
+  if (Lab.on) { Lab.savePNG(); return; }
   if (Flat.covering) { Flat.savePNG(); return; }
   if (!S.cur && !Crystal.active) return;
   const img = new Image();
@@ -1615,6 +1630,8 @@ function bind() {
     Torsion.onTab(t.dataset.tab);
     if (t.dataset.tab === 'crystal') Crystal.open();
     if (t.dataset.tab === 'reaction') Rx.onTab(true);
+    // 気体・電池は、分子の代わりに実験の図を出す
+    Lab.close(); Gas.onTab(t.dataset.tab === 'gas'); Cell.onTab(t.dataset.tab === 'cell');
   }));
   tidyChips();
   new MutationObserver(() => { cancelAnimationFrame(tidyRaf); tidyRaf = requestAnimationFrame(tidyChips); }).observe($('.panes'), { childList: true, subtree: true });
@@ -1663,7 +1680,8 @@ function bind() {
     if (S.model) { drawShapes(); viewer.render(); }
     LB.dirty = true;
   };
-  Flat.bind(); Crystal.bind(); Rx.bind(); Polar.bind();
+  Flat.bind(); Crystal.bind(); Rx.bind(); Polar.bind(); Orient.bind(); Flow.bind(); Lab.bind(); Gas.bind(); Cell.bind();
+  $$('.labtiles [data-go]').forEach((x) => x.addEventListener('click', () => { const k = x.dataset.go; $(`.tab[data-tab=${k}]`).click(); if (k === 'electron') { $('#eStage [data-stage=orient]')?.click(); if (!S.model || !Reaction.arom(Rx._K.g || { atoms: [], bonds: [], adj: [] }).size) $$('#oEx button')[1].click(); } }));   // サイドバーの「実験室」
   $$('[data-mk]').forEach((b) => b.addEventListener('click', () => addElement(b.dataset.mk)));
   $('#planeSelClear').addEventListener('click', () => { S.planeSel = []; renderPlanes(); drawShapes(); viewer.render(); LB.dirty = true; });
   $('#symFind').addEventListener('click', () => {
@@ -1779,6 +1797,7 @@ function afterEdit({ relax = autoRelax(), mmff = autoRelax() } = {}) {
 
 // 作成中の分子を表示する。OpenChemLib が解釈できれば立体化学・MMFF94s も使う
 function showBuilt({ resetView = false, mmff = false } = {}) {
+  if (Lab.on) $('.tab[data-tab=view]').click();   // 実験の図を出している間に分子を選んだら、分子の表示に戻る
   leaveCrystal(); Rx.leave(); Flat.reset();
   const m = BS.mol;
   const counts = Builder.counts(m);
