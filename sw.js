@@ -4,7 +4,7 @@
      （保存分を先に返すと、新しい HTML と古い CSS が食い違って表示が崩れるため）
    ・ライブラリ（vendor/）とサンプル分子（data/）も同梱し、インストール時にすべて保存する
    ・PubChem / Wikidata の結果：ネットワーク優先、つながらないときは保存分 */
-const VERSION = 'molecule-202612221529-4691be2';
+const VERSION = 'molecule-202612221546-834516b';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'chem.js', 'builder.js', 'electron.js', 'extras.js', 'flat.js', 'crystal.js', 'torsion.js', 'mech.js', 'react.js', 'energy.js', 'bench.js', 'lab.js', 'polar.js', 'orient.js', 'flow.js', 'stage2d.js', 'gas.js', 'cell.js', 'glass.js',
   'vendor/3Dmol-min.js', 'vendor/openchemlib-full.js', 'data/samples.js',
