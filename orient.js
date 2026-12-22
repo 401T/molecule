@@ -105,10 +105,13 @@ const Orient = (() => {
     const G = Electron.graph(), key = `${S.token}|${JSON.stringify(G.bonds)}`;
     if (O.on && O.key === key && O.X === S.X) return;
     const fresh = O.key !== key || !O.on;
+    // 読み込みが終わって分子や座標が差し替わっても、見ている動きを続ける。位置の指定は、同じ構造のときだけ引き継ぐ
+    const bonds = key.slice(key.indexOf('|')), same = O.on && O.key.slice(O.key.indexOf('|')) === bonds, keep = O.on && (O.at === -2 || (O.at >= 0 && same)) ? { at: O.at, i: same ? O.i : 0, play: O.play } : null;
     clear(); O.on = true; O.key = key; O.X = S.X; O.parts = []; O.r = analyze();
     if (S.set.style === 'sphere') { S.set.style = 'ballstick'; $$('#styleSeg button').forEach((b) => b.classList.toggle('on', b.dataset.style === 'ballstick')); }
-    if (active()) { place(); if (fresh) Flow.face(O.n, active, r0()); }
+    if (active()) { place(); if (fresh && !keep) Flow.face(O.n, active, r0()); }
     cv.hidden = !active(); O.last = 0; cancelAnimationFrame(O.raf); if (active()) O.raf = requestAnimationFrame(frame);
+    if (keep && active()) { attack(keep.at); if (O.at === keep.at) { O.play = keep.play; if (keep.i) run(keep.i); else bar(); } }
     applyStyle();
   }
   const r0 = () => O.r.A.map((i, k) => add(S.X[i], mul(O.out[k], O.r.L[k] ? 0 : 2.15)));   // 位置の印が入る場所
@@ -213,7 +216,7 @@ const Orient = (() => {
   // 位置を選ぶ：電子対が環の中を移って孤立電子対になり、それが E⁺ と結合し、残った正電荷が環の中を移る
   function attack(a) {
     if (!active()) return;
-    if (a === -1 || a === O.at) { clear(); applyStyle(); bar(); return; }
+    if (a === -1 || (a >= 0 && a === O.at)) { clear(); applyStyle(); bar(); return; }   // 「動き」をもう一度押したときは、消さずに最初から流す
     if (a === -2) {   // 電子の動きだけ
       clear(); O.at = a; O.parts = []; O.play = true; O.side = dot(viewAxes().toward, O.n) >= 0 ? 1 : -1; O.C = null; O.R = { P: tour() };
       Flow.face(mul(O.n, O.side), active, O.r.A.map((i, k) => add(S.X[i], mul(O.out[k], 1.2))), 0.85);
