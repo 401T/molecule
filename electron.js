@@ -8,7 +8,9 @@ const Electron = (() => {
   const VE = { H: 1, He: 2, Li: 1, Be: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Ne: 8, Na: 1, Mg: 2, Al: 3, Si: 4, P: 5, S: 6, Cl: 7, Ar: 8,
     K: 1, Ca: 2, Ga: 3, Ge: 4, As: 5, Se: 6, Br: 7, Kr: 8, Sn: 4, Sb: 5, Te: 6, I: 7, Xe: 8 };
   const EN = { H: 2.2, B: 2.0, C: 2.55, N: 3.04, O: 3.44, F: 3.98, Si: 1.9, P: 2.19, S: 2.58, Cl: 3.16, Se: 2.55, Br: 2.96, I: 2.66 };
-  const COL = { sigma: '#4aa8ff', piA: '#ff5c7f', piB: '#8583ff', lone: '#30d158', dative: '#ff9f0a' };
+  const COL = { sigma: '#2f8bff', piA: '#ff3b6b', piB: '#4d63ff', lone: '#19c8b4', dative: '#ff9f0a' };
+  // 電子雲は、節の側を淡く、外側を濃くする。[外側の色, 節の側の色]。三重結合の 2 組目の π は色を変えて見分ける
+  const TINT = { sigma: ['#1f7dff', '#a8f0ff'], pi: [['#ff2f63', '#ffb9c6'], ['#3f55ff', '#bcd0ff'], ['#ff8a1f', '#ffe3a6'], ['#08b39b', '#b4f5e4']], lone: ['#19c8b4', '#d6fff6'] };
   const isMetal = (e) => !VE[e];
 
   /* ---------- 結合のグラフ（原子・形式電荷・結合次数） ---------- */
@@ -167,8 +169,21 @@ const Electron = (() => {
   const perp = (d) => unit(Math.abs(d[1]) < 0.9 ? cross(d, [0, 1, 0]) : cross(d, [1, 0, 0]));
   // 不透明度の値は「電子雲」の印（app.js の描画の設定を参照）。k は濃さ 0〜1
   const film = (k) => 0.931 + 0.018 * k;
+  const CAST = new Map();
+  function cast(key, make, tone = () => 1) {
+    if (!CAST.has(key)) { const m = make(), a = (p) => [p.x, p.y, p.z]; const V = m.v.map(a); CAST.set(key, { v: V, n: m.n.map(a), f: m.f, t: V.map(tone) }); }
+    return CAST.get(key);
+  }
   class Mesh {
-    constructor(color, k) { Object.assign(this, { color, op: k == null ? 1 : film(k), v: [], n: [], f: [] }); }
+    constructor(color, k, pale) { Object.assign(this, { color, op: k == null ? 1 : film(k), v: [], n: [], f: [], c: [] }); if (pale) { const a = $3Dmol.CC.color(pale), b = $3Dmol.CC.color(color); this.shade = Array.from({ length: 33 }, (_, i) => { const t = i / 32; return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t }; }); } }
+    // 一度作った形（cast）を、向きと大きさを変えて置く。ex は結合の軸、ez は節の面から離れる向き
+    put(m, o, ex, ez, [a, b, c] = [1, 1, 1]) {
+      this.room(m.v.length);
+      const at = this.v.length, ey = cross(ez, ex), T = (x, y, z) => [ex[0] * x + ey[0] * y + ez[0] * z, ex[1] * x + ey[1] * y + ez[1] * z, ex[2] * x + ey[2] * y + ez[2] * z];
+      m.v.forEach((p, i) => { this.v.push(v(add(o, T(p[0] * a, p[1] * b, p[2] * c)))); const n = m.n[i]; this.n.push(v(unit(T(n[0] / a, n[1] / b, n[2] / c)))); if (this.shade) this.c.push(this.shade[Math.max(0, Math.min(32, Math.round(m.t[i] * 32)))]); });
+      for (const x of m.f) this.f.push(at + x);
+    }
+    ball(c, r) { this.put(cast('ball', () => { const m = new Mesh('#fff'), N = 10; m.lathe([0, 0, 0], [0, 0, 1], Array.from({ length: N + 1 }, (_, i) => [-Math.cos(Math.PI * i / N), Math.sin(Math.PI * i / N)]), 14); m.n = m.v.map((p) => ({ ...p })); return m; }), c, [1, 0, 0], [0, 0, 1], [r, r, r]); }
     room(k) { if (this.v.length + k > 60000) this.show(); }
     lobe(c, z, f, iso) {   // f > iso の領域のうち、点 c を含むひとかたまり
       this.room(DIR.P.length);
@@ -183,16 +198,7 @@ const Electron = (() => {
       }
       for (const t of DIR.F) this.f.push(o + t[0], o + t[1], o + t[2]);
     }
-    spindle(a, b, r) {     // σ 結合：核と核を結ぶ軸のまわりに対称な雲
-      this.room(DIR.P.length);
-      const o = this.v.length, c = mul(add(a, b), 0.5), d = sub(b, a), z = unit(d), l = Chem.norm(d) / 2, u = perp(z), w = cross(z, u);
-      for (const q of DIR.P) {
-        this.v.push(v(add(c, add(add(mul(u, q[0] * r), mul(w, q[1] * r)), mul(z, q[2] * l)))));
-        this.n.push(v(unit(add(add(mul(u, q[0] / r), mul(w, q[1] / r)), mul(z, q[2] / l)))));
-      }
-      for (const t of DIR.F) this.f.push(o + t[0], o + t[1], o + t[2]);
-    }
-    iso(f, iso, pts, pad, h = 0.17) {   // 環全体に広がる雲：格子で調べて等しい値の面を張る（立方体を 6 個の四面体に分ける）
+    iso(f, iso, pts, pad, h = 0.17, tone) {   // 環全体に広がる雲：格子で調べて等しい値の面を張る（立方体を 6 個の四面体に分ける）
       const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i])) - pad), hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])) + pad);
       const N = lo.map((x, i) => Math.ceil((hi[i] - x) / h) + 1), at = (i, j, k) => [lo[0] + i * h, lo[1] + j * h, lo[2] + k * h];
       const id = (i, j, k) => (i * N[1] + j) * N[2] + k, V = new Float32Array(N[0] * N[1] * N[2]);
@@ -206,7 +212,7 @@ const Electron = (() => {
         if (x == null) {
           const p = add(A.p, mul(sub(B.p, A.p), A.s / (A.s - B.s)));
           const g = [0, 1, 2].map((q) => { const m = p.slice(), n = p.slice(); m[q] += e; n[q] -= e; return f(n) - f(m); });
-          x = this.v.length; this.v.push(v(p)); this.n.push(v(unit(g))); mem.set(key, x);
+          x = this.v.length; this.v.push(v(p)); this.n.push(v(unit(g))); if (this.shade) this.c.push(this.shade[Math.round(32 * clamp(tone ? tone(p) : 1))]); mem.set(key, x);
         }
         return x;
       };
@@ -246,12 +252,26 @@ const Electron = (() => {
     }
     show() {
       if (this.f.length) {
-        const s = viewer.addCustom({ vertexArr: this.v, normalArr: this.n, faceArr: this.f, color: this.color, opacity: this.op });
+        const s = viewer.addCustom({ vertexArr: this.v, normalArr: this.n, faceArr: this.f, color: this.shade && this.c.length === this.v.length ? this.c : this.color, opacity: this.op });
         // 膜どうしが奥の膜を消さないよう、奥行きは比べるだけで書き込まない
         if (this.op < 1) { const g = s.globj; s.globj = function (t) { g.call(this, t); this.renderedShapeObj?.children.forEach((c) => { if (c.material) c.material.depthWrite = false; }); }; }
       }
-      this.v = []; this.n = []; this.f = [];
+      this.v = []; this.n = []; this.f = []; this.c = [];
     }
+  }
+  /* ---------- σ・π・孤立電子対の形 ---------- */
+  const X1 = [1, 0, 0], Y1 = [0, 1, 0], Z1 = [0, 0, 1];
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  // π 結合：となり合う p 軌道の和。結合の長さごとに 1 度だけ面を求める
+  const piCast = (l) => cast(`pi${l.toFixed(2)}`, () => { const m = new Mesh('#fff'); m.lobe([0, 0, 0.62], X1, plus([pOrb([-l / 2, 0, 0], Z1, Y1, 0.55), pOrb([l / 2, 0, 0], Z1, Y1, 0.55)]), 0.14); return m; }, (p) => clamp((p[2] - 0.1) / 0.95));
+  const pCast = () => cast('p', () => { const m = new Mesh('#fff'); m.lobe([0, 0, 0.45], Z1, pOrb([0, 0, 0], Z1, null, 1.1, 2.05), 0.085); return m; }, (p) => clamp((p[2] - 0.05) / 0.95));
+  const loneCast = () => cast('lone', () => { const m = new Mesh('#fff'); m.lobe([0, 0, 0.45], Z1, pOrb([0, 0, 0], Z1, null, 0.7), 0.112); return m; }, (p) => clamp((p[2] - 0.1) / 0.85));
+  // σ 結合：核と核の間がいちばん濃い、軸のまわりに対称な雲
+  const sigCast = () => cast('sig', () => { const m = new Mesh('#fff'), N = 30, P = Array.from({ length: N + 1 }, (_, i) => { const t = Math.PI * i / N; return [-Math.cos(t), Math.sin(t) ** 1.15]; }); m.lathe([0, 0, 0], X1, P, 32); return m; }, (p) => Math.abs(p[0]) ** 1.3);
+  const piMeshes = (k) => TINT.pi.map(([a, b]) => new Mesh(a, k, b));
+  function piLobe(set, A, B, n, s = 1, j = 0) {
+    const d = sub(B, A), l = Chem.norm(d), ax = mul(d, 1 / l), o = mul(add(A, B), 0.5), m = piCast(l);
+    set[2 * j].put(m, o, ax, n, [1, s, s]); set[2 * j + 1].put(m, o, ax, mul(n, -1), [1, s, s]);
   }
   // 配位結合の矢印：電子対を出す原子の表面から、受け取る原子の表面まで
   function arrow(M, a, b, k = 1) {
@@ -274,28 +294,32 @@ const Electron = (() => {
   const eColor = (e) => ({ H: '#64d2ff', C: '#8e8e93' }[e] || Chem.color(e));
 
   /* ---------- 3D に描く（drawShapes から呼ばれる） ---------- */
-  let live = null;   // 共鳴のアニメーション中の結合次数・電荷
   function draw() {
     if (!S.atoms.length) return;
-    const st = S.set, X = S.X;
-    const orb = live ? 'pi' : st.orb;
+    const st = S.set, X = S.X, busy = Flow.active || Orient.active;   // 共鳴を動かしている間、π と孤立電子対は flow.js が描く
+    const orb = busy ? (st.orb === 'both' ? 'sigma' : st.orb === 'pi' ? 'none' : st.orb) : st.orb;
+    if (busy && orb === 'none') return;
     if (orb === 'none' && !st.lone && !st.pairs && !st.dative) return;
     const G = graph();
     if (G.atoms.length !== X.length) return;
     const hid = (i) => !st.showH && G.atoms[i].e === 'H';
-    const base = live ? live.o : G.bonds.map((b) => b.o), q = live ? live.q : null;
+    const base = G.bonds.map((b) => b.o);
     const normals = piNormals(G, X, base);
     const dat = dative(G);
 
     if (orb === 'sigma' || orb === 'both') {
-      const M = new Mesh(COL.sigma, 0.4);
-      for (const b of G.bonds) if (!hid(b.a) && !hid(b.b)) M.spindle(X[b.a], X[b.b], 0.33);
+      const M = new Mesh(TINT.sigma[0], orb === 'both' ? 0.3 : 0.5, TINT.sigma[1]), m = sigCast();
+      for (const b of G.bonds) if (!hid(b.a) && !hid(b.b)) {
+        const d = sub(X[b.b], X[b.a]), l = Chem.norm(d), ax = mul(d, 1 / l), r = orb === 'both' ? 0.25 : 0.31;
+        M.put(m, mul(add(X[b.a], X[b.b]), 0.5), ax, perp(ax), [l / 2 * 0.98, r, r]);
+      }
       M.show();
     }
+    if (busy) return;
     if (orb === 'pi' || orb === 'both') {
-      const A = new Mesh(COL.piA, 0.85), B = new Mesh(COL.piB, 0.85);
+      const set = piMeshes(0.8), [A, B] = set;
       const inRing = new Set();
-      if (!live && st.piStyle === 'cloud') {
+      if (st.piStyle === 'cloud') {
         // 原子を共有する芳香環はひと続きの雲にまとめる
         const sys = [];
         S.rings.filter((r) => r.aromatic).forEach((r) => {
@@ -304,50 +328,47 @@ const Electron = (() => {
           hit.forEach((s) => sys.splice(sys.indexOf(s), 1)); sys.push(one);
         });
         for (const s of sys) {
-          const at = [...s], P = at.map((i) => X[i]);
+          const at = [...s], P = at.map((i) => X[i]), c = Chem.centroid(P);
           let n = Chem.fitPlane(P).n;
           const k0 = [...normals.keys()].find((k) => s.has(G.bonds[k].a) && s.has(G.bonds[k].b));
           if (k0 != null && dot(normals.get(k0)[0], n) < 0) n = mul(n, -1);
-          const f = plus(P.map((p) => pOrb(p, n, null, 0, 2.6)));
-          A.iso(f, 0.083, P, 1.3); B.iso((p) => -f(p), 0.083, P, 1.3);
+          const f = plus(P.map((p) => pOrb(p, n, null, 0, 2.6))), tone = (z) => (p) => (z * dot(sub(p, c), n) - 0.15) / 0.8;
+          A.iso(f, 0.092, P, 1.3, 0.15, tone(1)); B.iso((p) => -f(p), 0.092, P, 1.3, 0.15, tone(-1));
         }
       }
-      const done = [];
+      const done = [], link = new Map(), rod = (hex) => { if (!link.has(hex)) link.set(hex, new Mesh(hex)); return link.get(hex); };
       for (const [k, ns] of normals) {
-        if (inRing.has(k)) continue;
-        const { a, b } = G.bonds[k], ax = unit(sub(X[b], X[a])), mid = mul(add(X[a], X[b]), 0.5);
-        ns.forEach((n) => {
-          if (st.piStyle === 'p' && !live) {   // p 軌道：各原子に上下 1 組
-            for (const c of [a, b]) {
-              if (done.some((x) => x.c === c && Math.abs(dot(x.n, n)) > 0.8)) continue;
-              done.push({ c, n });
-              const f = pOrb(X[c], n, null, 1.5);
-              A.lobe(add(X[c], mul(n, 0.5)), n, f, 0.094); B.lobe(add(X[c], mul(n, -0.5)), mul(n, -1), (p) => -f(p), 0.094);
-            }
-          } else {
-            const w = cross(ax, n), f = plus([pOrb(X[a], n, w), pOrb(X[b], n, w)]);
-            A.lobe(add(mid, mul(n, 0.6)), ax, f, 0.125); B.lobe(add(mid, mul(n, -0.6)), ax, (p) => -f(p), 0.125);
-          }
+        const { a, b } = G.bonds[k];
+        if (inRing.has(k) || hid(a) || hid(b)) continue;
+        ns.forEach((n, j) => {
+          if (st.piStyle !== 'p') { piLobe(set, X[a], X[b], n, 1, j); return; }
+          // p 軌道：各原子に上下 1 組。重なって π 結合をつくる組を、細い線で結ぶ
+          const ds = [a, b].map((c) => {
+            let x = done.find((y) => y.c === c && Math.abs(dot(y.n, n)) > 0.8);
+            if (!x) { x = { c, n, j }; done.push(x); const m = pCast(); set[2 * j].put(m, X[c], perp(n), n); set[2 * j + 1].put(m, X[c], perp(n), mul(n, -1)); }
+            return dot(x.n, n) < 0 ? mul(x.n, -1) : x.n;
+          });
+          [1, -1].forEach((s, z) => { const p = add(X[a], mul(ds[0], 0.62 * s)), q = add(X[b], mul(ds[1], 0.62 * s)), d = sub(q, p), l = Chem.norm(d); rod(TINT.pi[2 * j + z][0]).lathe(p, mul(d, 1 / l), [[0.2, 0], [0.2, 0.022], [l - 0.2, 0.022], [l - 0.2, 0]], 8); });
         });
       }
-      B.show(); A.show();
+      link.forEach((m) => m.show()); set.reverse().forEach((m) => m.show());
     }
-    if (st.lone || live) {
-      const M = new Mesh(COL.lone, 0.35);
+    if (st.lone) {
+      const M = new Mesh(TINT.lone[0], 0.55, TINT.lone[1]), dots = new Map(), dotOf = () => { const c = '#ffb52e'; if (!dots.has(c)) dots.set(c, new Mesh(c)); return dots.get(c); };
       G.atoms.forEach((at, i) => {
         if (hid(i)) return;
-        const { lp, rad } = lone(G, i, live?.o, q);
-        const r = dispRadius(at.e);
+        const { lp, rad } = lone(G, i), r = dispRadius(at.e);
         loneDirs(G, X, i, lp + rad, normals).forEach((d, k) => {
-          const u = unit(Math.abs(d[1]) < 0.9 ? cross(d, [0, 1, 0]) : cross(d, [1, 0, 0])), g = pOrb(add(X[i], mul(d, r * 0.35)), d);
-          if (k < lp) M.lobe(add(X[i], mul(d, r * 0.35 + 0.5)), d, g, 0.11);
-          const c = add(X[i], mul(d, r + 0.36));
-          (k < lp ? [0.1, -0.1] : [0]).forEach((s) => viewer.addSphere({ center: v(add(c, mul(u, s))), radius: 0.065, color: eColor(at.e) }));
+          const u = perp(d), o = add(X[i], mul(d, r * 0.45));
+          if (k < lp) M.put(loneCast(), o, u, d);
+          const c = add(o, mul(d, 0.52));
+          (k < lp ? [0.13, -0.13] : [0]).forEach((s) => dotOf(at.e).ball(add(c, mul(u, s)), 0.075));
         });
       });
-      M.show();
+      dots.forEach((m) => m.show()); M.show();
     }
     if (st.pairs) {
+      const balls = new Map(), ball = (c, hex) => { if (!balls.has(hex)) balls.set(hex, new Mesh(hex)); balls.get(hex).ball(c, 0.078); };
       const src = new Map(dat.map((x) => [x.k, x]));
       const toward = viewAxes().toward;
       G.bonds.forEach((b, k) => {
@@ -360,9 +381,10 @@ const Electron = (() => {
         for (let p = 0; p < base[k]; p++) {
           const c = add(mid, mul(ax, (p - (base[k] - 1) / 2) * 0.2));
           const own = dv && p === 0 ? [dv.d, dv.d] : [b.a, b.b];
-          [1, -1].forEach((s, j) => viewer.addSphere({ center: v(add(c, mul(u, s * off))), radius: 0.075, color: eColor(G.atoms[own[j]].e) }));
+          [1, -1].forEach((s, j) => ball(add(c, mul(u, s * off)), eColor(G.atoms[own[j]].e)));
         }
       });
+      balls.forEach((m) => m.show());
     }
     if (st.dative) {
       const M = new Mesh(COL.dative);
@@ -471,5 +493,5 @@ const Electron = (() => {
     return dst.map((d, j) => ({ from: src[mate[j]], to: d }));
   }
 
-  return { replaceSticks, arrow, Mesh, film, VE, COL, graph, link, lone, dative, piNormals, loneDirs, draw, summary, hybrid, resonance, walk, moves, isMetal, eColor, orderSum, setLive(x) { live = x; } };
+  return { replaceSticks, arrow, Mesh, pOrb, piMeshes, piLobe, perp, TINT, film, VE, COL, graph, link, lone, dative, piNormals, loneDirs, draw, summary, hybrid, resonance, walk, moves, isMetal, eColor, orderSum };
 })();

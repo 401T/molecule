@@ -4,9 +4,6 @@ const Rx = (() => {
   const { sub, add, mul, dot, cross, norm, unit } = Chem;
   const K = { active: false, tab: false, g: null, X: null, list: [], id: null, choice: 0, site: 0, sites: [], film: null, t: 0, play: false, speed: 1, last: 0, raf: 0, model: null, names: null, err: '', graph: 'path' };
   const CUT = '#ff453a', NEW = '#30c758', MOVE = '#bf5af2';
-  const EX = [['メタンの燃焼', 'C', 'burn'], ['エチレンと臭素', 'C=C', 'x2'], ['プロペンと臭化水素', 'C=CC', 'hx', 1], ['アセチレンの三量化', 'C#C', 'tri'], ['メタンの塩素化', 'C', 'sub'], ['エチレンの水和', 'C=C', 'aq'], ['ベンゼンのニトロ化', 'c1ccccc1', 'no2'], ['酢酸のエステル化', 'CC(=O)O', 'esta'], ['酢酸エチルのけん化', 'CCOC(C)=O', 'sap'],
-    ['エタノールの酸化', 'CCO', 'oxal'], ['エタノールの脱水', 'CCO', 'dehy'], ['2-ブロモブタンの置換', 'CC[C@H](C)Br', 'sn2'], ['フェノールと臭素水', 'Oc1ccccc1', 'br3'], ['アニリンのジアゾ化', 'Nc1ccccc1', 'diazo'], ['アスピリンの合成', 'OC(=O)c1ccccc1O', 'ac'], ['グリシンの縮合', 'NCC(=O)O', 'pep'],
-    ['アンモニアの合成', 'N#N', 'nh3'], ['水素と塩素', '[H][H]', 'hx0'], ['塩酸の中和', 'Cl', 'hcln'], ['アンモニアと銅(II)イオン', 'N', 'cu4'], ['過酸化水素の分解', 'OO', 'h2o2'], ['ヨードホルム反応', 'CC(C)=O', 'chi3'], ['水の電気分解', 'O', 'elec']];
 
   /* ---------- 今の分子 ---------- */
   function read() {
@@ -30,16 +27,19 @@ const Rx = (() => {
   }
 
   /* ---------- 反応を選ぶ ---------- */
-  function choose(id, choice = 0, site = 0) {
-    const it = K.list.find((x) => x.rule.id === id);
+  // src：主役の分子 g・X と、当てはまる規則 list、相手の分子 alt、反応しない分子 rest。null なら今の分子だけ
+  const now = () => K.src || K;
+  function choose(id, choice = 0, site = 0, src = K.src) {
+    const it = (src || K).list.find((x) => x.rule.id === id);
     if (!it) return;
+    K.src = src;
     K.id = id; K.choice = choice; K.site = site;
     withBusy('反応の動きを計算中', async () => {
-      K.sites = Reaction.plan(it.rule, K.g, K.X, choice);
+      K.sites = Reaction.plan(it.rule, now().g, now().X, choice, now().alt);
       const s = K.sites[Math.min(site, K.sites.length - 1)];
       const r = $('#visArea').getBoundingClientRect();
       K.film = Reaction.film(s, r.height > r.width * 1.15);
-      K.film.site = s; K.eq = Reaction.equation(s); K.heat = Reaction.heat(s);
+      K.film.site = s; if (src?.rest?.length) aside(K.film, src.rest); K.eq = Reaction.equation(s); K.heat = Reaction.heat(s);
       K.thermo = Energy.thermo(s);
       K.prof = Energy.curve(Energy.profile(s, K.thermo ? K.thermo.dH : K.heat.dH));
       K.names = [Reaction.parts(K.film.g0), Reaction.parts(K.film.g1)].map((L, k) => L.map((c) => { const n = Reaction.nameOf(Reaction.pick(k ? K.film.g1 : K.film.g0, c)); return { c, text: s.rule.poly && k ? n.poly || '重合体の一部' : n.ja || Reaction.fmt(n.f), html: !n.ja }; }));
@@ -48,7 +48,59 @@ const Rx = (() => {
       if (box && box !== document.documentElement && box !== document.body) box.scrollTop = 0;
     });
   }
+  /* ビーカーの分子を並べる。広い画面では横長に、縦長の画面では縦に積む */
+  function pack(L, wide, gap = 1.5) {
+    const box = L.map((x) => [0, 1].map((d) => { const a = x.X.map((p) => p[d]); return [Math.min(...a) - 0.9, Math.max(...a) + 0.9]; }));
+    const w = box.map((b) => b[0][1] - b[0][0]), h = box.map((b) => b[1][1] - b[1][0] + 0.9);
+    const W = Math.max(...w, Math.sqrt(w.reduce((s, x, i) => s + (x + gap) * (h[i] + gap), 0) * wide)), rows = [];
+    let row = null;
+    L.forEach((_, i) => { if (!row || row.w + w[i] > W * 1.02) rows.push(row = { w: 0, h: 0, L: [] }); row.L.push(i); row.w += w[i] + gap; row.h = Math.max(row.h, h[i]); });
+    const H = rows.reduce((s, r) => s + r.h + gap, -gap), at = [];
+    let y = H / 2;
+    rows.forEach((r) => { let x = -(r.w - gap) / 2; r.L.forEach((i) => { at[i] = [x - box[i][0][0], y - r.h / 2 - (box[i][1][0] + box[i][1][1]) / 2, 0]; x += w[i] + gap; }); y -= r.h + gap; });
+    return { at, H, W: Math.max(...rows.map((r) => r.w - gap)) };
+  }
+  // 反応に加わらない分子を、動きの下に並べて添える
+  function aside(f, rest) {
+    let n = f.g0.atoms.length;
+    const L = rest.filter((x) => (n += x.g.atoms.length) <= 240); if (!L.length) return;
+    const all = f.ph.flatMap((p) => p.X.flat()), lo = Math.min(...all.map((p) => p[1])), xs = all.map((p) => p[0]), c = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const { at, H } = pack(L, 5), Y = L.flatMap((x, i) => x.X.map((p) => [p[0] + at[i][0] + c, p[1] + at[i][1] + lo - H / 2 - 2.2, p[2]]));
+    const memo = new Map(), join = (g) => { if (!memo.has(g)) memo.set(g, Reaction.combine([{ g, X: [] }, ...L.map((x) => ({ g: x.g, X: [] }))]).g); return memo.get(g); };
+    f.ph.forEach((p) => { p.X = p.X.map((X) => [...X, ...Y]); p.a = join(p.a); p.b = join(p.b); });
+    f.g0 = join(f.g0); f.g1 = join(f.g1);
+  }
+  // 反応の前：ビーカーに入れたものを 3D に並べる。新しく入れたものは上から落ちてくる
+  function stage(items) {
+    let n = 0;
+    const L = items.filter((x) => (n += x.g.atoms.length) <= 320), r = $('#visArea').getBoundingClientRect(), { at } = pack(L, Math.max(0.5, Math.min(2.4, r.width / r.height)));
+    const g = Reaction.combine(L.map((x) => ({ g: x.g, X: [] }))).g, was = K.seat || new Map(), P1 = [], P0 = [], names = [], seat = new Map();
+    let o = 0;
+    L.forEach((x, i) => {
+      const from = was.get(x.id) || add(at[i], [0, 7, 0]);
+      x.X.forEach((p) => { P1.push(add(p, at[i])); P0.push(add(p, from)); });
+      names.push({ c: x.X.map((_, k) => o + k), text: x.ja }); o += x.X.length; seat.set(x.id, at[i]);
+    });
+    const still = L.every((x, i) => was.has(x.id) && Chem.dist(was.get(x.id), at[i]) < 0.01), N = 14;
+    K.seat = seat; K.id = null; K.src = null; K.prof = null; K.names = [names, names];
+    K.film = { stage: true, ph: [{ X: Array.from({ length: N + 1 }, (_, t) => { const u = 1 - (1 - t / N) ** 3; return P1.map((p, i) => add(mul(P0[i], 1 - u), mul(p, u))); }), a: g, b: g, cap: '', sec: 0.6, step: -1 }], g0: g, g1: g, fresh: new Set(), sec: 0.6, site: { steps: [], rule: {} } };
+    open(); if (still) { K.t = 0.6; draw(); } else start(0);
+    const nm = $('#bdName'); nm.textContent = '実験台'; nm.className = 'large-title'; $('#bdSub').textContent = 'ビーカーの中身'; $('#bdEn').textContent = '';
+    const F = [...new Set(L.map((x) => Reaction.fmt(Reaction.nameOf(x.g).f)))]; $('#bdFormula').innerHTML = F.slice(0, 4).join(' ＋ ') + (F.length > 4 ? ` ＋ ほか ${F.length - 4} 種` : ''); $('#bdMw').parentElement.hidden = true; $('#bdChir').className = 'fact chir'; $('#bdChir').textContent = '';
+    if (n > 320) toast('一部の分子は 3D に出していません', '原子が多いので、入れた順に表示しています。判定には含めています。');
+  }
+  // 反応が起こらないときの動き：近づいて、もとの分子のまま離れる。終わると自動で元の表示に戻る
+  function miss(site) {
+    withBusy('動きを計算中', async () => {
+      const r = $('#visArea').getBoundingClientRect();
+      K.id = null; K.src = null; K.film = Reaction.film(site, r.height > r.width * 1.15);
+      K.film.site = site; K.prof = null; K.thermo = null;
+      K.names = [K.film.g0, K.film.g1].map((G) => Reaction.parts(G).map((c) => { const n = Reaction.nameOf(Reaction.pick(G, c)); return { c, text: n.ja || Reaction.fmt(n.f), html: !n.ja }; }));
+      open(); start(0);
+    });
+  }
   function open() {
+    if (!K.film.stage) K.seat = null;
     if (!K.active) {
       K.active = true;
       LB.rings.forEach((el) => { el.style.display = 'none'; });
@@ -57,32 +109,33 @@ const Rx = (() => {
     fit();
   }
   // 反応を終えて、もとの分子の表示に戻す
-  function close(restore = true) {
+  function close(restore = true, keep = false, quiet = false) {
+    if (!keep) Bench.clear();
     if (!K.active) return;
-    K.active = false; K.play = false; K.id = null; K.film = null;
+    K.active = false; K.play = false; K.id = null; K.film = null; K.src = null; K.seat = null;
     cancelAnimationFrame(K.raf);
     $('#modeHint').hidden = true;
     $('#bdMw').parentElement.hidden = false;
     viewer.removeAllShapes(); viewer.removeAllModels(); K.model = null;
     LB.pool.forEach((el) => { el.style.display = 'none'; });
     if (restore && S.model) { renderModel({ resetView: true }); renderStereoPanel(); renderInfo(); }
-    if (K.tab) render();
+    if (K.tab) { render(); if (restore && !quiet) Bench.stage(); }
   }
   // 反応の始めから終わりまで、すべての原子が収まる大きさにする
   function fit() {
-    const P = K.film.ph, ends = [P[0].X[0], P[P.length - 1].X.at(-1), ...P.map((p) => p.X[Math.floor(p.X.length / 2)])];
+    const P = K.film.ph, ends = K.film.stage ? [P[0].X.at(-1)] : [P[0].X[0], P[P.length - 1].X.at(-1), ...P.map((p) => p.X[Math.floor(p.X.length / 2)])];
     viewer.removeAllModels(); viewer.removeAllShapes();
     const m = viewer.addModel();
     m.addAtoms(ends.flat().map((p) => ({ elem: 'He', x: p[0], y: p[1], z: p[2] })));
     m.setStyle({}, {});
     const w = viewer.getView(), a = 0.2;
     viewer.setView([w[0], w[1], w[2], w[3], Math.sin(a / 2), 0, 0, Math.cos(a / 2)]);
-    fitView();
+    fitView(); if (K.film.stage) viewer.zoom(0.84);
     const c = Chem.centroid(ends.flat());
     viewer.setZoomLimits(Math.max(...ends.flat().map((p) => Chem.dist(p, c))) + 5, 4000); viewer.setSlab(-200, 200);
     viewer.removeAllModels();
     K.model = viewer.addModel();
-    K.model.addAtoms(K.film.g0.atoms.map((x, i) => ({ elem: x.e, x: ends[0][i][0], y: ends[0][i][1], z: ends[0][i][2], bonds: [], bondOrder: [], serial: i })));
+    K.model.addAtoms(K.film.g0.atoms.map((x, i) => ({ elem: x.e, x: P[0].X[0][i][0], y: P[0].X[0][i][1], z: P[0].X[0][i][2], bonds: [], bondOrder: [], serial: i })));
     K.at = K.model.selectedAtoms({});
     if (S.spin) viewer.spin('y', 0.6);
     draw();
@@ -169,6 +222,7 @@ const Rx = (() => {
   function caption() {
     const n = K.film.site.steps.length, st = K.q.p.step, txt = (n > 1 && st >= 0 && st < n ? `${st + 1}／${n}　` : '') + K.q.p.cap;
     const el = $('#modeHint'), sp = $('#modeHint span');
+    if (K.film.stage) { el.hidden = true; return; }
     if (sp.textContent !== txt) { $('#modeHint use').setAttribute('href', '#i-flask'); sp.textContent = txt; }
     el.hidden = false;
     const r = $('#rTime'), v0 = Math.round(K.t / K.film.sec * 1000);
@@ -205,15 +259,15 @@ const Rx = (() => {
       put(e + Q(q), 'lb' + (big ? (Chem.isLight(Chem.color(e)) ? ' dark' : '') : ' pill'), a.x, a.y - (big ? 0 : a.r + 8), fs, 1000 + Math.round(a.d * 10));
     });
     // 分子の名前：始めと終わりだけ、それぞれの分子の下に出す
-    const L = ph === 0 && u < 0.35 ? K.names[0] : ph === K.film.ph.length - 1 && u > 0.7 ? K.names[1] : null;
+    const L = K.film.stage || (ph === 0 && u < 0.35) ? K.names[0] : ph === K.film.ph.length - 1 && u > 0.7 ? K.names[1] : null;
     if (L) {
       const by = new Map(A.map((a) => [a.i, a])), box = [];
       L.forEach((m) => {
         const P = m.c.map((i) => by.get(i)), x = P.reduce((t, a) => t + a.x, 0) / P.length;
         let y = Math.max(...P.map((a) => a.y + a.r)) + 14;
-        const w = m.text.replace(/<[^>]+>/g, '').length * 11 + 16;
+        const t0 = m.text.replace(/<[^>]+>/g, ''), w = [...t0].reduce((s, c) => s + (/[ -~]/.test(c) ? 7 : 12), 18);
         // 同じ名前が近くにあれば 1 つにまとめ、ほかの名前とは縦にずらす
-        if (box.some((b) => b.t === m.text && Math.hypot(b.x - x, b.y - y) < 150)) return;
+        if (!K.film.stage && box.some((b) => b.t === m.text && Math.hypot(b.x - x, b.y - y) < 150)) return;
         for (let t = 0; t < 6 && box.some((b) => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < 24); t++) y += 25;
         box.push({ x, y, w, t: m.text });
         put(m.html ? m.text : esc(m.text), 'lb pill rx-name', x, y, 12, 4000);
@@ -228,7 +282,7 @@ const Rx = (() => {
   function tick(now) {
     if (!K.active || !K.play) return;
     K.t += Math.min(0.1, (now - K.last) / 1000) * K.speed; K.last = now;
-    if (K.t >= K.film.sec) { K.t = K.film.sec; draw(); stop(); return; }
+    if (K.t >= K.film.sec) { K.t = K.film.sec; draw(); stop(); if (K.film.site.none) setTimeout(() => { if (K.active && K.film.site.none && !K.play) close(true, true); }, 900); return; }
     draw();
     K.raf = requestAnimationFrame(tick);
   }
@@ -244,8 +298,8 @@ const Rx = (() => {
   const bondName = (k) => k.replace(/^((?!C[-=#])[A-Z][a-z]?)([-=#])C$/, 'C$2$1').replace('-', '–').replace('=', '＝').replace('#', '≡');
   const mainOf = (s) => { const G = s.steps.at(-1).b, L = Reaction.species(G).sort((a, b) => b.g.atoms.length - a.g.atoms.length), o = L.find((x) => x.g.atoms.some((a) => a.e === 'C')) || L[0]; return o; };
   function render() {
-    const now = $('#rNow'), it = K.active && K.list.find((x) => x.rule.id === K.id);
-    now.hidden = !it;
+    const it = K.active && K.id && now().list.find((x) => x.rule.id === K.id);
+    $('#rNow').hidden = !it;
     if (it) {
       const r = it.rule, pick = r.pick || (r.p || []).slice(1).find((q) => q.pick)?.pick, s = K.film.site;
       $('#rTitle').textContent = r.ja;
@@ -254,14 +308,16 @@ const Rx = (() => {
       $('#rMechH').hidden = s.kind === 'net'; $('#rMechH').textContent = s.kind === 'stage' ? '反応の段階' : '反応機構';
       $('#rMechN').textContent = s.kind === 'mech' ? '紫の矢印は電子対の動きです。細い矢印は電子 1 個の動きを表します。段を押すと、そこから再生します。' : s.kind === 'stage' ? '途中にできるものの順です。電子の細かい動きは省いています。' : '';
       energy();
-      $('#rPick').innerHTML = !pick ? '' : pick.map(([n], i) => `<button type="button" class="mini-btn${i === K.choice ? ' on' : ''}" data-c="${i}">${esc(n)}</button>`).join('');
+      $('#rPick').innerHTML = !pick || now().alt ? '' : pick.map(([n], i) => `<button type="button" class="mini-btn${i === K.choice ? ' on' : ''}" data-c="${i}">${esc(n)}</button>`).join('');
       const nm = K.sites.map((x) => { const o = mainOf(x); return o.ja || Reaction.fmt(o.f); }), top = K.sites[0]?.score, split = K.sites.some((x) => x.score < top - 0.5);
       $('#rSite').innerHTML = K.sites.length < 2 ? '' : nm.map((n, i) => `<button type="button" class="mini-btn${K.sites[i] === s ? ' on' : ''}" data-i="${i}">${n}${nm.filter((x) => x === n).length > 1 ? `（${nm.slice(0, i + 1).filter((x) => x === n).length}）` : ''}${split && K.sites[i].score >= top - 0.5 ? '・主' : ''}</button>`).join('');
       $('#rSiteH').hidden = K.sites.length < 2;
       const G = K.film.g1, was = Reaction.species(K.film.g0), L = Reaction.species(G).map((x) => ({ ...x, n0: was.find((y) => Reaction.idOf(y.g) === Reaction.idOf(x.g))?.n || 0 })).sort((a, b) => (b.n > b.n0) - (a.n > a.n0) || b.g.atoms.length - a.g.atoms.length);
       $('#rOut').innerHTML = r.poly ? `<div class="item"><div class="hd"><b>${esc(K.eq.R[0].ja)}</b></div><div class="sub">単量体 3 個分を表示しています。</div></div>`
         : L.map((x, i) => { const can = x.g.atoms.length > 1 && !x.g.atoms.some((a) => Electron.isMetal(a.e)), d = x.n - x.n0; return `<div class="item"><div class="hd"><b>${x.ja ? esc(x.ja) : Reaction.fmt(x.f)}</b><span class="r">${can && d > 0 ? `<button type="button" class="mini-btn" data-p="${i}">この分子にする</button>` : ''}</span></div><div class="sub"><span class="formula">${Reaction.fmt(x.f)}</span>${d > 1 ? `　${d} 個` : ''}${d <= 0 ? '　反応の前後で変わらない' : ''}</div></div>`; }).join('');
-      K.out = L;
+      K.out = L; K.nx = L.filter((x) => x.n > x.n0 && x.g.atoms.length > 1 && x.g.atoms.length <= 90 && !x.g.atoms.some((a) => Electron.isMetal(a.e)));
+      if (K.nx.some((x) => x.g.atoms.some((a) => a.e === 'C') && x.g.atoms.length > 3)) K.nx = K.nx.filter((x) => x.g.atoms.some((a) => a.e === 'C') && x.g.atoms.length > 3);
+      $('#rNextG').hidden = !K.nx.length || !!r.poly;
       const h = K.heat, row = (o) => Object.entries(o).map(([k, x]) => `${bondName(k)} × ${x.n}${h.dH != null ? `<small>（${x.v}）</small>` : ''}`).join('、') || 'なし';
       $('#rHeat').innerHTML = `<div><i class="rx-dot" style="background:${CUT}"></i>切れる結合　${row(h.cut)}</div><div><i class="rx-dot" style="background:${NEW}"></i>できる結合　${row(h.made)}</div>`;
       $('#rHeatN').textContent = h.dH == null ? '' : 'かっこの中は平均の結合エネルギー（kJ/mol）です。';
@@ -271,6 +327,7 @@ const Rx = (() => {
       : K.err ? `<div class="item"><div class="sub" style="margin:0">${K.err}</div></div>`
         : K.list.length ? K.list.map(({ rule: r }) => `<button type="button" class="item click${it && r.id === K.id ? ' on' : ''}" data-r="${r.id}"><div class="hd"><b>${esc(r.ja)}</b><span class="r">${r.type}</span></div><div class="sub">${esc(r.cond)}</div></button>`).join('')
           : '<div class="item"><div class="sub" style="margin:0">この分子に当てはまる反応は登録されていません。</div></div>';
+    Bench.render();
     $('#rListH').textContent = S.model && S.cur ? `${S.cur.ja || S.cur.p.Title || 'この分子'}の反応` : '起こせる反応';
   }
   // エネルギーのグラフ。生成エンタルピーのデータがあればそれを、なければ結合エネルギーの概算を使う
@@ -308,28 +365,23 @@ const Rx = (() => {
   function onTab(on) {
     K.tab = on;
     if (!on) { close(); return; }
-    read(); render();
+    read(); render(); Bench.stage();
   }
   // 別の分子が読み込まれたら、反応を終えて一覧を作り直す
   function leave() { if (K.active) close(false); }
-  function changed() { if (K.tab) { read(); render(); } }
+  function changed() { if (K.tab) { read(); Bench.changed(); render(); } }
   function bind() {
-    $('#rEx').innerHTML = EX.map(([n], i) => `<button type="button" class="mini-btn" data-e="${i}">${n}</button>`).join('');
+    Bench.bind();
     const on = (sel, attr, fn) => $(sel).addEventListener('click', (e) => { const b = e.target.closest(`[data-${attr}]`); if (b) fn(b.dataset[attr], b); });
-    on('#rList', 'r', (id) => choose(id));
+    on('#rList', 'r', (id) => { if (K.active) close(true, false, true); choose(id, 0, 0, null); });
     on('#rPick', 'c', (i) => choose(K.id, +i));
     on('#rSite', 'i', (i) => choose(K.id, K.choice, +i));
-    on('#rEx', 'e', (i) => {
-      const [, s, id, c] = EX[+i], m = Reaction.reagent(s), n = Reaction.nameOf(m.g);
-      if (S.busy) return;
-      toMolecule(m.g, m.X, n);
-      choose(id, c || 0);
-    });
     on('#rOut', 'p', (i) => {
       const x = K.out[+i], Z = K.film.ph.at(-1).X.at(-1);
       toMolecule(x.g, x.c.map((j) => Z[j]), x);
     });
     $('#rPlay').addEventListener('click', () => { if (K.play) stop(); else start(K.t >= K.film.sec - 1e-6 ? 0 : null); });
+    $('#rNext').addEventListener('click', () => { const Z = K.film.ph.at(-1).X.at(-1); Bench.next(K.nx.map((x) => ({ g: x.g, X: x.c.map((j) => Z[j]), ja: x.ja })), K.src?.rest); });
     $('#rBack').addEventListener('click', () => close());
     on('#rMech', 's', (i) => { let t = 0; for (const p of K.film.ph) { if (p.step === +i) break; t += p.sec; } start(t); });
     on('#rGraph', 'g', (g, b) => { if (b.disabled) return; K.graph = g; energy(); });
@@ -340,5 +392,5 @@ const Rx = (() => {
     $('#rTime').addEventListener('input', (e) => { if (!K.film) return; stop(); K.t = +e.target.value / 1000 * K.film.sec; syncRangeFill(e.target); draw(); playBtn(); });
     $('#rSpeed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; K.speed = +b.dataset.sp; $$('#rSpeed button').forEach((x) => x.classList.toggle('on', x === b)); });
   }
-  return { bind, onTab, leave, changed, draw, fit, labels, choose, get active() { return K.active; }, get name() { return K.list.find((x) => x.rule.id === K.id)?.rule.ja || '反応'; }, _K: K, start, stop, pose };
+  return { bind, onTab, leave, changed, draw, close, miss, toMolecule, fit, labels, choose, stage, get active() { return K.active; }, get staged() { return K.active && !!K.film?.stage; }, get name() { return now().list.find((x) => x.rule.id === K.id)?.rule.ja || '実験台'; }, _K: K, start, stop, pose };
 })();

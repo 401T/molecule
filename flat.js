@@ -862,189 +862,20 @@ const Flat = (() => {
     return { pic, G, sub: t > 0.98 ? '点の色は、もとの持ち主の原子を表す。配位結合の電子対は 2 個とも同じ色' : '原子がもつ価電子を出し合うと、共有電子対ができる' };
   }
 
-  /* ---------- 共鳴のアニメーション ---------- */
-  const R = { list: [], k: 0, playing: false, raf: 0, geo: null, hybrid: false, key: '' };
-  function resoSetup() {
-    const G = Electron.graph();
-    const key = (S.cur?.cid || S.cur?.key || '') + JSON.stringify(G.bonds) + S.set.minor;
-    if (R.key === key && R.geo) return R.list.length;
-    stopReso();
-    Object.assign(R, { key, k: 0, hybrid: false, geo: null });
-    if (G.atoms.length > 120 || G.atoms.some((a) => Electron.isMetal(a.e))) { R.list = []; return 0; }
-    let L = Electron.resonance(G, S.rings);
-    if (!S.set.minor) L = L.filter((s) => s.major);
-    R.total = L.length;
-    R.list = Electron.walk(L.slice(0, 12));
-    if (R.list.length < 2) return R.list.length;
-    // 配置：二重結合が動いても原子の位置は変えない
-    const hv = heavyOf(G), lay = oclLayout(G);
-    if (!lay) { R.list = []; return 0; }
-    const P = lay.P, ringAt = new Set(S.rings.flatMap((r) => r.atoms)), fs = 0.6;
-    const adj = (i) => G.adj[i].filter((n) => G.atoms[n.j].e !== 'H');
-    const lab = {}, slot = {};
-    hv.forEach((i) => {
-      if (G.atoms[i].e === 'C' && ringAt.has(i)) return;
-      const D = adj(i).map((n) => u2(s2(P[n.j], P[i]))), t = atomText(G, i, true, true);
-      const right = D.some((d) => d[0] > 0.35), left = D.some((d) => d[0] < -0.35);
-      lab[i] = label(right && !left ? reverse(t) : t, right && !left ? 'l' : right && left && t.length > 1 ? 'c' : 'r', fs);
-    });
-    // 文字と文字の間の結合が短くなりすぎないように広げる
-    let zoom = 1;
-    G.bonds.forEach((b) => {
-      if (!P[b.a] || !P[b.b] || (!lab[b.a] && !lab[b.b])) return;
-      const w = s2(P[b.b], P[b.a]), d = u2(w);
-      zoom = Math.max(zoom, Math.min(1.8, (exit(lab[b.a], d) + exit(lab[b.b], m2(d, -1)) + 0.62) / n2(w)));
-    });
-    hv.forEach((i) => { P[i] = m2(P[i], zoom); });
-    hv.forEach((i) => {
-      const D = adj(i).map((n) => s2(P[n.j], P[i])), most = Math.max(...R.list.map((s) => Electron.lone(G, i, s.o, s.q).lp));
-      if (lab[i] && lab[i].x1 > 0.4) D.push([1, 0]); if (lab[i] && lab[i].x0 < -0.4) D.push([-1, 0]);
-      const O = openDirs(D, most + 1);
-      slot[i] = { lp: O.slice(0, most), q: O[most] };
-    });
-    const cen = {};
-    S.rings.forEach((r) => r.atoms.forEach((a, x) => { const n = G.adj[a].find((m) => m.j === r.atoms[(x + 1) % r.size]); cen[n.k] = center2(G, P, r); }));
-    // 2 本目・3 本目の線の位置
-    const lines = G.bonds.map((b, k) => {
-      if (!P[b.a] || !P[b.b]) return null;
-      const d = u2(s2(P[b.b], P[b.a])), n = pp(d), L0 = n2(s2(P[b.b], P[b.a]));
-      const p = a2(P[b.a], m2(d, exit(lab[b.a], d))), q = a2(P[b.b], m2(d, -exit(lab[b.b], m2(d, -1))));
-      const ref = cen[k] || a2(m2(a2(P[b.a], P[b.b]), 0.5), [0, 0.5]);
-      const s = dot2(s2(ref, P[b.a]), n) >= -0.01 ? 1 : -1, cut = cen[k] ? 0.12 : 0.04 * L0;
-      const g = cen[k] ? GAP : 0.16;
-      return { base: [p, q], ex: [s, -s].map((z) => [a2(a2(p, m2(n, g * z)), m2(d, lab[b.a] ? 0.02 : cut)), a2(a2(q, m2(n, g * z)), m2(d, lab[b.b] ? -0.02 : -cut))]) };
-    });
-    // 動く電子対が結合にいちばん近い位置に来るように並べる（後ろのものから動く）
-    hv.forEach((i) => {
-      const n = G.adj[i].find((m) => lines[m.k] && new Set(R.list.map((s) => s.o[m.k])).size > 1);
-      if (!n) return;
-      const L = lines[n.k].ex[0], c = m2(a2(L[0], L[1]), 0.5), far = (d) => n2(s2(a2(P[i], m2(d, 0.6)), c));
-      slot[i].lp.sort((x, y) => far(y) - far(x));
-    });
-    R.geo = { G, P, lab, slot, lines, hv, c: m2(hv.reduce((s, i) => a2(s, P[i]), [0, 0]), 1 / hv.length) };
-    return R.list.length;
-  }
-  const lpSeg = (i, k) => { const g = R.geo, d = g.slot[i].lp[k] || [0, 1], l = g.lab[i], m = a2(g.P[i], m2(d, l ? Math.min(0.66, exit(l, d, 0.2)) : 0.24)), n = pp(d); return [a2(m, m2(n, 0.085)), a2(m, m2(n, -0.085))]; };
-  // phase：0 静止、1 矢印を描く（t）、2 電子対が動く（t）
-  function resoPic(phase = 0, t = 0) {
-    const g = R.geo, G = g.G, pic = new Pic(), s = R.list[R.k], nx = R.list[(R.k + 1) % R.list.length];
-    // 全構造で同じ範囲に収め、動いている間に大きさが変わらないようにする
-    g.hv.forEach((i) => pic.see(...g.P[i], 0.95));
-    if (g.lab) g.hv.forEach((i) => { if (g.lab[i]) { pic.see(g.P[i][0] + g.lab[i].x0, g.P[i][1], 0.3); pic.see(g.P[i][0] + g.lab[i].x1, g.P[i][1], 0.3); } });
-    g.lines.forEach((l) => { if (l) pic.line(...l.base); });
-    g.hv.forEach((i) => { if (g.lab[i]) pic.label(g.P[i], g.lab[i]); });
-    const charge = (i, q, a) => {
-      if (!q || a <= 0) return;
-      const p = a2(g.P[i], m2(g.slot[i].q, g.lab[i] ? Math.min(0.95, exit(g.lab[i], g.slot[i].q, 0.34)) : 0.36));
-      const c = q > 0 ? 'var(--red)' : 'var(--blue)';
-      pic.circle(p, 0.14, { c, w: 0.03, a }); pic.line(a2(p, [-0.07, 0]), a2(p, [0.07, 0]), { c, w: 0.032, a }); if (q > 0) pic.line(a2(p, [0, -0.07]), a2(p, [0, 0.07]), { c, w: 0.032, a });
-    };
-    if (R.hybrid) {   // 共鳴混成体：平均した結合を破線で示す
-      const L = R.list.filter((x) => x.major), use = L.length > 1 ? L : R.list;
-      G.bonds.forEach((b, k) => {
-        if (!g.lines[k]) return;
-        const o = use.reduce((x, y) => x + y.o[k], 0) / use.length - 1;
-        [0, 1].forEach((j) => { const z = Math.min(1, o - j); if (z > 0.01) pic.line(...g.lines[k].ex[j], { dash: z > 0.99 ? null : '.09 .1', c: z > 0.99 ? null : COL.pi, cap: 'butt' }); });
-      });
-      g.hv.forEach((i) => {
-        const q = use.reduce((x, y) => x + y.q[i], 0) / use.length;
-        const pos = a2(g.P[i], m2(g.slot[i].q, g.lab[i] ? Math.min(0.8, exit(g.lab[i], g.slot[i].q, 0.26)) : 0.4));
-        if (Math.abs(q) > 0.01) pic.text(pos, `δ${q > 0 ? '+' : '−'}`, 0.36, { c: q > 0 ? 'var(--red)' : 'var(--blue)' });
-      });
-      return pic;
-    }
-    const mv = phase && R.list.length > 1 ? Electron.moves(G, s, nx) : null;
-    const segOf = (x, st) => (x.k != null ? g.lines[x.k].ex[Math.max(0, Math.min(1, st.o[x.k] - 2))] : lpSeg(x.i, Electron.lone(G, x.i, st.o, st.q).lp - 1));
-    const skipB = new Map(), skipL = new Map();
-    if (mv && phase === 2) mv.forEach((m) => { const x = m.from; if (x.k != null) skipB.set(x.k, 1); else skipL.set(x.i, 1); });
-    G.bonds.forEach((b, k) => { if (g.lines[k]) for (let j = 0; j < s.o[k] - 1 - (skipB.get(k) || 0); j++) pic.line(...g.lines[k].ex[j]); });
-    g.hv.forEach((i) => {
-      const n = Electron.lone(G, i, s.o, s.q).lp - (skipL.get(i) || 0);
-      for (let k = 0; k < n; k++) lpSeg(i, k).forEach((p) => pic.dot(p, 0.045));
-      if (phase === 2) { if (s.q[i] === nx.q[i]) charge(i, s.q[i], 1); else { charge(i, s.q[i], 1 - 2 * t); charge(i, nx.q[i], 2 * t - 1); } } else charge(i, s.q[i], 1);
-    });
-    if (phase === 2 && !mv) {
-      G.bonds.forEach((b, k) => { if (g.lines[k]) for (let j = s.o[k] - 1; j < nx.o[k] - 1; j++) pic.line(...g.lines[k].ex[j], { a: t }); });
-    }
-    if (mv) mv.forEach((m) => {
-      const A = segOf(m.from, s), B = segOf(m.to, nx);
-      if (phase === 2) {
-        const e = t * t * (3 - 2 * t);
-        let [p, q] = A, [x, y] = B;
-        if (n2(s2(p, x)) + n2(s2(q, y)) > n2(s2(p, y)) + n2(s2(q, x))) [x, y] = [y, x];
-        pic.line(lerp(p, x, e), lerp(q, y, e), { c: COL.pi, w: LW * 1.3 });
-        pic.dot(lerp(p, x, e), 0.06, COL.pi); pic.dot(lerp(q, y, e), 0.06, COL.pi);
-        return;
-      }
-      // 電子対の動きを示す曲がった矢印
-      const a = m2(a2(...A), 0.5), b0 = m2(a2(...B), 0.5);
-      const d = s2(b0, a), L = n2(d), n = pp(u2(d));
-      // 文字の上を通らないように、関係する原子から遠い側へふくらませる
-      const ends = (x) => (x.k != null ? [G.bonds[x.k].a, G.bonds[x.k].b] : [x.i]);
-      const at = ends(m.from).find((i) => ends(m.to).includes(i)), far = at != null && g.lab[at];
-      const out = s2(m2(a2(a, b0), 0.5), far ? g.P[at] : g.c), sg = dot2(n, out) >= 0 ? 1 : -1;
-      const c = a2(m2(a2(a, b0), 0.5), m2(n, sg * (0.3 + 0.35 * L + (far && m.from.k != null && m.to.k != null ? 0.5 : 0))));
-      const b = a2(b0, m2(u2(s2(c, b0)), 0.07));
-      const N = 24, pts = [];
-      for (let i = 0; i <= N * t; i++) { const z = i / N; pts.push(lerp(lerp(a, c, z), lerp(c, b, z), z)); }
-      if (pts.length < 2) return;
-      pic.path('M' + pts.map((p) => `${f3(p[0])} ${f3(-p[1])}`).join('L'), { c: COL.pi, w: 0.045 });
-      const e = pts[pts.length - 1], u = u2(s2(e, pts[Math.max(0, pts.length - 4)])), w = pp(u);
-      pic.poly([a2(e, m2(u, 0.09)), a2(a2(e, m2(u, -0.13)), m2(w, 0.09)), a2(a2(e, m2(u, -0.13)), m2(w, -0.09))], { c: COL.pi });
-    });
-    return pic;
-  }
-  function resoLive() {   // 3D の π 電子雲も同じ構造に合わせる
-    if (!state.on || state.mode !== 'reso' || !R.geo) { Electron.setLive(null); return; }
-    const s = R.list[R.k];
-    if (R.hybrid) Electron.setLive(null); else Electron.setLive({ o: s.o, q: s.q });
-    if (S.set.split) { drawShapes(); viewer.render(); }
-  }
-  function playReso() {
-    if (R.playing || R.list.length < 2 || !R.geo) return;
-    R.playing = true; R.hybrid = false;
-    const T = [900, 750, 800];
-    let phase = 0, t0 = performance.now(), drawn = false;
-    const step = (now) => {
-      if (!R.playing) return;
-      R.raf = requestAnimationFrame(step);
-      const sp = T[phase] / (S.set.resoSpeed || 1), t = Math.min(1, (now - t0) / sp);
-      if (phase || !drawn) { paint(resoPic(phase, t)); drawn = true; }
-      if (t < 1) return;
-      phase = (phase + 1) % 3; t0 = now; drawn = false;
-      if (phase === 0) { R.k = (R.k + 1) % R.list.length; resoLive(); syncReso(); }
-    };
-    R.raf = requestAnimationFrame(step);
-    syncReso();
-  }
-  function stopReso() { R.playing = false; cancelAnimationFrame(R.raf); }
-  function syncReso() {
-    const b = $('#resoPlay');
-    b.querySelector('span').textContent = R.playing ? '止める' : '共鳴を動かす';
-    b.querySelector('use').setAttribute('href', R.playing ? '#i-pause' : '#i-play');
-    $$('#resoList .item').forEach((el) => el.classList.toggle('on', el.dataset.r === (R.hybrid ? 'h' : String(R.k))));
-    if (state.on && state.mode === 'reso') $('#flatSub').textContent = R.hybrid ? '共鳴混成体：実際の分子はどの構造でもなく、これらを重ね合わせた 1 つの状態' : `共鳴構造 ${R.k + 1} / ${R.list.length}${R.list[R.k]?.major ? '' : '（寄与は小さい）'}`;
-  }
+  /* ---------- 共鳴構造の一覧（動きは flow.js が 3D に描く） ---------- */
   function renderResoPanel() {
-    const n = S.model ? resoSetup() : 0;
-    $('#resoPlay').disabled = n < 2;
-    const G = R.geo?.G;
-    $('#resoList').innerHTML = n < 2 ? `<div class="item"><div class="sub" style="margin:0">この分子には、${S.set.minor ? '' : '主な'}共鳴構造が 1 つしかありません。</div></div>` :
-      R.list.map((s, i) => {
-        const q = s.q.map((x, j) => (x ? `${S.names[j]} ${x > 0 ? '+' : '−'}` : '')).filter(Boolean).join('、');
-        const db = G.bonds.map((b, k) => (s.o[k] > 1 ? `${S.names[b.a]}${s.o[k] === 3 ? '≡' : '='}${S.names[b.b]}` : '')).filter(Boolean);
-        return `<div class="item click" data-r="${i}"><div class="hd"><b>構造 ${i + 1}</b><span class="r">${s.major ? '主' : '寄与小'}</span></div><div class="sub">${db.slice(0, 6).join('、')}${db.length > 6 ? ' ほか' : ''}${q ? `<br>電荷：${q}` : ''}</div></div>`;
-      }).join('') + `<div class="item click" data-r="h"><div class="hd"><b>共鳴混成体</b></div><div class="sub">すべての主な構造を平均した実際の姿${bondAvg()}</div></div>` + (R.total > 12 ? `<div class="item"><div class="sub" style="margin:0">${R.total} 個のうち、寄与の大きい 12 個を表示しています。</div></div>` : '');
-    $$('#resoList [data-r]').forEach((el) => el.addEventListener('click', () => {
-      stopReso();
-      R.hybrid = el.dataset.r === 'h';
-      if (!R.hybrid) R.k = +el.dataset.r;
-      setStage('reso');
-    }));
-    syncReso();
+    const m = S.model ? Flow.model() : null, n = m ? m.L.length : 0, box = $('#resoList');
+    if (n < 2) { box.innerHTML = `<div class="item"><div class="sub" style="margin:0">この分子には、${S.set.minor ? '' : '主な'}共鳴構造が 1 つしかありません。</div></div>`; Flow.bar(); return; }
+    const G = m.G;
+    box.innerHTML = m.L.map((s, i) => {
+      const q = s.q.map((x, j) => (x ? `${S.names[j]} ${x > 0 ? '+' : '−'}` : '')).filter(Boolean).join('、');
+      const db = G.bonds.map((b, k) => (s.o[k] > 1 ? `${S.names[b.a]}${s.o[k] === 3 ? '≡' : '='}${S.names[b.b]}` : '')).filter(Boolean);
+      return `<div class="item click" data-r="${i}"><div class="hd"><b>構造 ${i + 1}</b><span class="r">${s.major ? '主' : '寄与小'}</span></div><div class="sub">${db.slice(0, 6).join('、')}${db.length > 6 ? ' ほか' : ''}${q ? `<br>電荷：${q}` : ''}</div></div>`;
+    }).join('') + `<div class="item click" data-r="h"><div class="hd"><b>共鳴混成体</b></div><div class="sub">すべての構造を重ね合わせた実際の姿${bondAvg(m)}</div></div>` + (m.total > n ? `<div class="item"><div class="sub" style="margin:0">${m.total} 個のうち、寄与の大きい ${n} 個を表示しています。</div></div>` : '');
+    Flow.bar();
   }
-  function bondAvg() {
-    const G = R.geo.G, L = R.list.filter((s) => s.major);
+  function bondAvg({ G, L: A }) {
+    const L = A.filter((s) => s.major);
     if (L.length < 2) return '';
     const k = G.bonds.findIndex((_, i) => new Set(L.map((s) => s.o[i])).size > 1);
     if (k < 0) return '';
@@ -1144,12 +975,6 @@ const Flat = (() => {
     if (!state.on) return;
     const box = $('#flatPic'), cap = $('#flatSub');
     if (!S.model) { box.innerHTML = ''; cap.textContent = ''; return; }
-    if (state.mode === 'reso') {
-      if (resoSetup() < 2) { stopReso(); box.innerHTML = '<p class="flat-note">この分子には、ほかの共鳴構造がありません。</p>'; cap.textContent = ''; return; }
-      if (!R.playing) paint(resoPic());
-      syncReso();
-      return;
-    }
     let r;
     try { r = state.mode === 'lewis' ? lewis() : KINDS[S.set.fKind](); } catch (e) { console.error(e); r = { note: 'この構造は図にできませんでした。' }; }
     box.innerHTML = r.note ? `<p class="flat-note">${r.note}</p>` : r.pic.svg();
@@ -1186,10 +1011,9 @@ const Flat = (() => {
     while (st.length) { const i = st.pop(); out.push(i); for (const n of G.adj[i]) { if (n.j === b.a && i !== b.b) return null; if (!seen.has(n.j)) { seen.add(n.j); st.push(n.j); } } }
     return out;
   }
-  // 画面の切り替え。mode：formula / lewis / reso / null（3D だけ）
+  // 画面の切り替え。mode：formula / lewis / null（3D だけ）
   function setStage(mode) {
     const was = state.on, split = S.set.split;
-    if (mode !== 'reso') stopReso();
     state.on = !!mode;
     if (mode) state.mode = mode;
     $('#flat').hidden = !mode;
@@ -1197,8 +1021,7 @@ const Flat = (() => {
     const sp = !!mode && split, changed = document.body.classList.contains('flat-split') !== sp;
     document.body.classList.toggle('flat-split', sp);
     render();
-    if (was || mode) resoLive();
-    if (S.model && mode !== 'reso') { drawShapes(); viewer.render(); }
+    if (S.model) { drawShapes(); viewer.render(); }
     if (changed && S.model && !Crystal.active && !Rx.active) requestAnimationFrame(() => { viewer.resize(); fitView(); viewer.render(); LB.dirty = true; });
   }
   // 視点が変わったとき（楔形表示だけ描き直す）
@@ -1214,7 +1037,7 @@ const Flat = (() => {
     return new XMLSerializer().serializeToString(c).replace(/var\((--[a-z0-9]+)\)/g, (_, k) => (k === '--label2' ? '#666' : cs.getPropertyValue(k).trim()));
   }
   function save(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-  const fileName = () => `${S.cur?.ja || S.cur?.p?.Title || 'molecule'}（${state.mode === 'lewis' ? '電子式' : state.mode === 'reso' ? '共鳴' : '構造式'}）`;
+  const fileName = () => `${S.cur?.ja || S.cur?.p?.Title || 'molecule'}（${state.mode === 'lewis' ? '電子式' : '構造式'}）`;
   function saveSVG() { const s = svgText(); if (s) save(`${fileName()}.svg`, new Blob([s], { type: 'image/svg+xml' })); }
   function savePNG() {
     const s = svgText();
@@ -1251,12 +1074,14 @@ const Flat = (() => {
     $('#fTex').addEventListener('click', copyLatex);
 
     // 電子タブ
-    const stage = () => setStage(S.set.eStage === '3d' ? null : S.set.eStage);
-    segBind('#eStage', 'stage', 'eStage', () => { stage(); renderElectronPanel(); if (S.set.eStage === 'reso') playReso(); });
+    const stage = () => setStage(S.set.eStage === 'lewis' ? 'lewis' : null);
+    if (S.set.eStage === 'reso') S.set.eStage = '3d';   // 以前の版で選んでいた画面
+    segBind('#eStage', 'stage', 'eStage', () => { stage(); renderElectronPanel(); extra(); });
     const re3 = () => { applyStyle(); };
     segBind('#orbSeg', 'orb', 'orb', re3); segBind('#piSeg', 'pi', 'piStyle', re3);
     tog('#tLone', 'lone', re3); tog('#tPairs', 'pairs', re3); tog('#tDat', 'dative', re3); tog('#tOctet', 'octet');
-    tog('#tMinor', 'minor', () => { R.key = ''; renderResoPanel(); render(); });
+    tog('#tMinor', 'minor', () => { renderResoPanel(); applyStyle(); Flow.sync(); }); tog('#tCloud', 'resoCloud', re3);
+    $('#resoList').addEventListener('click', (e) => { const k = e.target.closest('[data-r]')?.dataset.r; if (k === 'h') Flow.set('mix'); else if (k != null) Flow.set('step', { k: +k, play: false }); });
     const fr = $('#s-form');
     syncRangeFill(fr);
     const setT = (x) => { state.t = x; fr.value = Math.round(x * 100); syncRangeFill(fr); $('#v-form').textContent = x > 0.98 ? '結合' : x < 0.02 ? 'ばらばらの原子' : `${Math.round(x * 100)}%`; if (state.on && state.mode === 'lewis') render(); };
@@ -1267,10 +1092,6 @@ const Flat = (() => {
       const id = ++formRaf || (formRaf = 1), t0 = performance.now();
       const step = (now) => { if (formRaf !== id) return; const x = Math.min(1, Math.max(0, (now - t0 - 350) / 1500)); setT(x * x * (3 - 2 * x)); if (x < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
-    });
-    $('#resoPlay').addEventListener('click', () => {
-      if (R.playing) { stopReso(); syncReso(); render(); return; }
-      if (S.set.eStage !== 'reso') $('#eStage [data-stage=reso]').click(); else { setStage('reso'); playReso(); }
     });
     const sp = $('#s-reso');
     sp.value = S.set.resoSpeed; syncRangeFill(sp); $('#v-reso').textContent = `${S.set.resoSpeed.toFixed(1)} 倍`;
@@ -1297,29 +1118,28 @@ const Flat = (() => {
     box.innerHTML = `<div class="item"><div class="hd"><span class="sw-c" style="background:${Chem.color(a.e)}"></span><b>${S.names[picked]}</b><span class="r">${hy}</span></div><div class="sub">${ve ? `原子の価電子 ${ve} 個<br>σ 結合 ${G.adj[picked].length} 本・π 結合 ${sum - G.adj[picked].length} 本・孤立電子対 ${L.lp} 組${L.rad ? '・不対電子 1 個' : ''}${a.q ? `・形式電荷 ${a.q > 0 ? '+' : '−'}${Math.abs(a.q)}` : ''}<br>まわりの電子 ${tot} 個：${tot === want ? '<span class="ok">貴ガスと同じ配置</span>' : tot > want ? '<span class="ng">オクテットを超える</span>' : '<span class="ng">電子が足りない（電子対を受け取れる）</span>'}` : `遷移元素。配位数 ${G.adj[picked].length}、中心の電荷 ${a.q > 0 ? '+' : ''}${a.q}`}</div></div>`;
   }
 
+  // 配向性の図を出している間だけ、その説明を出す
+  function extra() { const o = S.set.eStage === 'orient'; $('#oBox').hidden = !o; $('#eRest').hidden = o; $('#gSplit2').hidden = S.set.eStage !== 'lewis'; if (o) Orient.panel(); Flow.sync(); }
+
   // 分子や座標が変わったとき（refreshGeometryPanels から）
   function onModel() {
-    if (!R.playing || state.mode !== 'reso') R.key = R.key && R.geo ? R.key : '';
-    if ($('.pane.on')?.dataset.pane === 'electron') { renderElectronPanel(); renderResoPanel(); }
-    if (state.on) {
-      const again = R.playing;
-      render();
-      if (state.mode === 'reso') { resoLive(); if (again || (R.list.length > 1 && !R.playing && !R.hybrid)) playReso(); }
-    }
+    Flow.sync();
+    if ($('.pane.on')?.dataset.pane === 'electron') { renderElectronPanel(); renderResoPanel(); extra(); }
+    if (state.on) render();
   }
-  function reset() { stopReso(); R.key = ''; R.geo = null; Electron.setLive(null); picked = -1; state.bond = null; state.ring = 0; $('#texOut').hidden = true; }
+  function reset() { picked = -1; state.bond = null; state.ring = 0; $('#texOut').hidden = true; }
 
   // タブを開いた・閉じたとき
   function onTab(tab) {
     if (tab === 'formula') setStage('formula');
     else if (tab === 'electron') {
-      renderElectronPanel(); renderResoPanel();
-      setStage(S.set.eStage === '3d' ? null : S.set.eStage);
-      if (S.set.eStage === 'reso') playReso();
+      renderElectronPanel(); renderResoPanel(); extra();
+      setStage(S.set.eStage === 'lewis' ? 'lewis' : null);
     } else if (state.on) setStage(null);
+    Flow.sync();
   }
 
-  return { bind, onTab, onModel, onView, refresh, reset, renderElectronPanel, savePNG, latex, setStage,
+  return { kit: { Pic, label, group, s2, a2, m2, u2, pp, lerp, exit }, bind, onTab, onModel, onView, refresh, reset, renderElectronPanel, savePNG, latex, setStage,
     rot: { bonds: rotBonds, current: curBond, side, around, pick: (b) => { state.bond = [b.a, b.b]; } },
-    get on() { return state.on; }, get covering() { return state.on && !S.set.split; }, _t: { formula, fischer, resoPic, R, KINDS } };
+    get on() { return state.on; }, get covering() { return state.on && !S.set.split; }, _t: { formula, fischer, KINDS } };
 })();

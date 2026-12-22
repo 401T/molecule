@@ -72,11 +72,11 @@ C=O|ホルムアルデヒド|HCHO;CC=O|アセトアルデヒド|CH3CHO;CCC=O|プ
 COC(C)=O|酢酸メチル|CH3COOCH3;CCOC(C)=O|酢酸エチル|CH3COOC2H5;COC=O|ギ酸メチル|HCOOCH3;CCOC=O|ギ酸エチル|HCOOC2H5;CC(=O)OC=C|酢酸ビニル|CH2=CHOCOCH3;CCCOC(C)=O|酢酸プロピル|CH3COOC3H7;
 c1ccccc1|ベンゼン|C6H6;Cc1ccccc1|トルエン|C6H5CH3;CC(C)c1ccccc1|クメン|C6H5CH(CH3)2;C=Cc1ccccc1|スチレン|C6H5CH=CH2;CCc1ccccc1|エチルベンゼン|C6H5C2H5;[O-][N+](=O)c1ccccc1|ニトロベンゼン|C6H5NO2;Cc1ccc(cc1)[N+](=O)[O-]|p-ニトロトルエン|C6H4(CH3)NO2;Cc1ccccc1[N+](=O)[O-]|o-ニトロトルエン|C6H4(CH3)NO2;[O-][N+](=O)c1cccc(c1)[N+](=O)[O-]|m-ジニトロベンゼン|C6H4(NO2)2;Clc1ccccc1|クロロベンゼン|C6H5Cl;Brc1ccccc1|ブロモベンゼン|C6H5Br;Clc1ccc(Cl)cc1|p-ジクロロベンゼン|C6H4Cl2;Clc1ccccc1Cl|o-ジクロロベンゼン|C6H4Cl2;OS(=O)(=O)c1ccccc1|ベンゼンスルホン酸|C6H5SO3H;Oc1ccccc1|フェノール|C6H5OH;Oc1c(Br)cc(Br)cc1Br|2,4,6-トリブロモフェノール|C6H2Br3OH;Cc1ccccc1O|o-クレゾール|C6H4(CH3)OH;OC(=O)c1ccccc1|安息香酸|C6H5COOH;OC(=O)c1ccccc1O|サリチル酸|C6H4(OH)COOH;COC(=O)c1ccccc1O|サリチル酸メチル|C6H4(OH)COOCH3;CC(=O)Oc1ccccc1C(=O)O|アセチルサリチル酸|C6H4(OCOCH3)COOH;COC(=O)c1ccccc1|安息香酸メチル|C6H5COOCH3;CCOC(=O)c1ccccc1|安息香酸エチル|C6H5COOC2H5;CC(=O)Oc1ccccc1|酢酸フェニル|C6H5OCOCH3;
 Nc1ccccc1|アニリン|C6H5NH2;Cc1cccc(c1)[N+](=O)[O-]|m-ニトロトルエン|C6H4(CH3)NO2;Cc1ccc(Cl)cc1|p-クロロトルエン|C6H4(CH3)Cl;Cc1ccccc1Cl|o-クロロトルエン|C6H4(CH3)Cl;Cc1ccc(Br)cc1|p-ブロモトルエン|C6H4(CH3)Br;Cc1ccccc1Br|o-ブロモトルエン|C6H4(CH3)Br;Cc1ccc(cc1)S(=O)(=O)O|p-トルエンスルホン酸|C6H4(CH3)SO3H;Cc1ccccc1S(=O)(=O)O|o-トルエンスルホン酸|C6H4(CH3)SO3H;Oc1ccc(cc1)[N+](=O)[O-]|p-ニトロフェノール|C6H4(OH)NO2;Oc1ccccc1[N+](=O)[O-]|o-ニトロフェノール|C6H4(OH)NO2;Oc1ccc(Cl)cc1|p-クロロフェノール|C6H4(OH)Cl;Oc1ccccc1Cl|o-クロロフェノール|C6H4(OH)Cl;Oc1ccc(Br)cc1|p-ブロモフェノール|C6H4(OH)Br;Oc1ccccc1Br|o-ブロモフェノール|C6H4(OH)Br;Clc1cccc(c1)[N+](=O)[O-]|m-クロロニトロベンゼン|C6H4(Cl)NO2;Brc1cccc(c1)[N+](=O)[O-]|m-ブロモニトロベンゼン|C6H4(Br)NO2;CC1CCCCC1|メチルシクロヘキサン|C6H11CH3;CNC(C)=O|N-メチルアセトアミド|CH3CONHCH3;CCOC(=O)c1ccccc1O|サリチル酸エチル|C6H4(OH)COOC2H5;CC(Cl)CCl|1,2-ジクロロプロパン|CH2ClCHClCH3;CC(Cl)C(C)Cl|2,3-ジクロロブタン|CH3CHClCHClCH3;CCC(C)Cl|2-クロロブタン|CH3CHClCH2CH3;OC(=O)CCC(=O)O|コハク酸|HOOC(CH2)2COOH;OC(=O)C(O)CC(=O)O|リンゴ酸|HOOCCH(OH)CH2COOH;O=CC(=O)O|グリオキシル酸|HOCCOOH;CC(Br)Br|1,1-ジブロモエタン|CH3CHBr2;CC(Cl)Cl|1,1-ジクロロエタン|CH3CHCl2;OC(=O)C=CC(=O)[O-]|マレイン酸水素イオン|HOOCCH=CHCOO^-;OC(=O)c1ccccc1C(=O)[O-]|フタル酸水素イオン|C6H4(COOH)COO^-;CC(=O)Nc1ccccc1|アセトアニリド|C6H5NHCOCH3;CC(=O)Nc1ccc(O)cc1|アセトアミノフェン|C6H4(OH)NHCOCH3;[NH3+]c1ccccc1|アニリニウムイオン|C6H5NH3^+;N#[N+]c1ccccc1|ベンゼンジアゾニウムイオン|C6H5N2^+;Oc1ccc(cc1)N=Nc1ccccc1|p-ヒドロキシアゾベンゼン|C6H5N=NC6H4OH;CN|メチルアミン|CH3NH2;C[NH3+]|メチルアンモニウムイオン|CH3NH3^+;CCN|エチルアミン|C2H5NH2;CC[NH3+]|エチルアンモニウムイオン|C2H5NH3^+;NCC(=O)O|グリシン|H2NCH2COOH;CC(N)C(=O)O|アラニン|H2NCH(CH3)COOH;NCC(=O)NCC(=O)O|グリシルグリシン|H2NCH2CONHCH2COOH;NCC(=O)NC(C)C(=O)O|グリシルアラニン|H2NCH2CONHCH(CH3)COOH;CC(N)C(=O)NCC(=O)O|アラニルグリシン|H2NCH(CH3)CONHCH2COOH;CC(N)C(=O)NC(C)C(=O)O|アラニルアラニン|H2NCH(CH3)CONHCH(CH3)COOH;
-C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O-]c1ccccc1|フェノキシドイオン|C6H5O^-;CC(=O)[O-]|酢酸イオン|CH3COO^-;[O-]C=O|ギ酸イオン|HCOO^-;CCC(=O)[O-]|プロピオン酸イオン|C2H5COO^-;[O-]C(=O)c1ccccc1|安息香酸イオン|C6H5COO^-;[O-]C(=O)c1ccccc1O|サリチル酸イオン|C6H4(OH)COO^-;[O-]S(=O)(=O)c1ccccc1|ベンゼンスルホン酸イオン|C6H5SO3^-;NCC(=O)[O-]|グリシンの陰イオン|H2NCH2COO^-;[NH3+]CC(=O)O|グリシンの陽イオン|HOOCCH2NH3^+`;
+C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O-]c1ccccc1|フェノキシドイオン|C6H5O^-;CC(=O)[O-]|酢酸イオン|CH3COO^-;[O-]C=O|ギ酸イオン|HCOO^-;CCC(=O)[O-]|プロピオン酸イオン|C2H5COO^-;[O-]C(=O)c1ccccc1|安息香酸イオン|C6H5COO^-;[O-]C(=O)c1ccccc1O|サリチル酸イオン|C6H4(OH)COO^-;[O-]S(=O)(=O)c1ccccc1|ベンゼンスルホン酸イオン|C6H5SO3^-;[O-]S(=O)[O-]|亜硫酸イオン|SO3^2-;O=S=O|二酸化硫黄|SO2;O=S(=O)=O|三酸化硫黄|SO3;CC(C)(OO)c1ccccc1|クメンヒドロペルオキシド|C6H5C(CH3)2OOH;ClCc1ccccc1|塩化ベンジル|C6H5CH2Cl;BrCc1ccccc1|臭化ベンジル|C6H5CH2Br;ClC1C(Cl)C(Cl)C(Cl)C(Cl)C1Cl|ヘキサクロロシクロヘキサン|C6H6Cl6;COc1ccccc1|アニソール|C6H5OCH3;N#Cc1ccccc1|ベンゾニトリル|C6H5CN;NCC(=O)[O-]|グリシンの陰イオン|H2NCH2COO^-;[NH3+]CC(=O)O|グリシンの陽イオン|HOOCCH2NH3^+`;
   const ATOM = { H0: ['水素（還元剤から）', '(H)'], O0: ['酸素（酸化剤から）', '(O)'], H1: ['水素イオン', 'H^+'], Na0: ['ナトリウム', 'Na'], Na1: ['ナトリウムイオン', 'Na^+'], K1: ['カリウムイオン', 'K^+'], Zn0: ['亜鉛', 'Zn'], Zn2: ['亜鉛イオン', 'Zn^2+'], Ag0: ['銀', 'Ag'], Ag1: ['銀イオン', 'Ag^+'], Cu2: ['銅(II)イオン', 'Cu^2+'],
     'Cl-1': ['塩化物イオン', 'Cl^-'], 'Br-1': ['臭化物イオン', 'Br^-'], 'I-1': ['ヨウ化物イオン', 'I^-'],
     Ag1H6N21: ['ジアンミン銀(I)イオン', '[Ag(NH3)2]^+'], Cu1H12N42: ['テトラアンミン銅(II)イオン', '[Cu(NH3)4]^2+'], H12N4Zn12: ['テトラアンミン亜鉛(II)イオン', '[Zn(NH3)4]^2+'], O1Zn0: ['酸化亜鉛', 'ZnO'], H20: ['水素', 'H2'],
-    Hg2: ['水銀(II)イオン', 'Hg^2+'], Cu1: ['銅(I)イオン', 'Cu^+'], Ni20: ['ニッケルの表面', 'Ni'], Cu20: ['銅の表面', 'Cu'], Fe40: ['鉄の表面', 'Fe'], Cl3Fe10: ['塩化鉄(III)', 'FeCl3'], Br3Fe10: ['臭化鉄(III)', 'FeBr3'], Cr1H2O40: ['クロム酸', 'H2CrO4'], Cr1H2O30: ['還元されたクロム', 'H2CrO3'] };
+    Hg2: ['水銀(II)イオン', 'Hg^2+'], Cu1: ['銅(I)イオン', 'Cu^+'], Ni20: ['ニッケルの表面', 'Ni'], Cu20: ['銅の表面', 'Cu'], Fe40: ['鉄の表面', 'Fe'], Cl3Fe10: ['塩化鉄(III)', 'FeCl3'], Br3Fe10: ['臭化鉄(III)', 'FeBr3'], Cu2O10: ['酸化銅(I)', 'Cu2O'], Ag2C20: ['銀アセチリド', 'Ag2C2'], Cr1H2O40: ['クロム酸', 'H2CrO4'], Cr1H2O30: ['還元されたクロム', 'H2CrO3'] };
   const SALT = { 'Na^+OH^-': '水酸化ナトリウム', 'K^+OH^-': '水酸化カリウム', 'Na^+HCO3^-': '炭酸水素ナトリウム', 'Na^+NO2^-': '亜硝酸ナトリウム', 'Na^+C6H5O^-': 'ナトリウムフェノキシド', 'Na^+CH3O^-': 'ナトリウムメトキシド', 'Na^+C2H5O^-': 'ナトリウムエトキシド', 'C6H5NH3^+Cl^-': 'アニリン塩酸塩' };
   const POLY = { 'C=C': 'ポリエチレン', 'C=CC': 'ポリプロピレン', 'C=CCl': 'ポリ塩化ビニル', 'C=Cc1ccccc1': 'ポリスチレン', 'CC(=O)OC=C': 'ポリ酢酸ビニル', 'C=CC#N': 'ポリアクリロニトリル' };
   let book = null;
@@ -93,6 +93,8 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     const o = c.C ? ['C', ...(c.H ? ['H'] : []), ...E.filter((e) => e !== 'C' && e !== 'H')] : E;
     return o.map((e) => e + (c[e] > 1 ? c[e] : '')).join('') + (q ? `^${Math.abs(q) > 1 ? Math.abs(q) : ''}${q > 0 ? '+' : '-'}` : '');
   }
+  // 検索で加えた分子の名前を覚えておき、反応式や生成物の一覧でも使う
+  function alias(g, ja) { const id = idOf(g); if (ja && !dict().has(id)) book.set(id, { ja, f: hillText(g) }); }
   const nameOf = (g) => { const h = dict().get(idOf(g)), f = hillText(g); return h ? { ...h, known: true } : { ja: null, f }; };
   // 「CH3COO^-」のような書き方を、下付き・上付きの HTML にする
   const fmt = (f) => String(f).split(/(\^\d*[+-])/).map((t) => (t[0] === '^' ? `<sup>${t.slice(1).replace('-', '−')}</sup>` : t.replace(/(\d+)/g, '<sub>$1</sub>'))).join('');
@@ -128,6 +130,8 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     });
     return s;
   }
+  // 塩基としてはたらく N：孤立電子対があり、アミドやニトロ基、C=N・C≡N の N ではない
+  const base = (g, i) => !g.atoms[i].q && g.atoms[i].e === 'N' && g.adj[i].length === 3 && !g.adj[i].some((n) => acyl(g, n.j) || g.bonds[n.k].o > 1 || 'SO'.includes(g.atoms[n.j].e));
   const RULES = [
     /* ---- 炭化水素 ---- */
     { id: 'burn', ja: '完全燃焼', cond: '点火', type: '酸化', burn: true },
@@ -152,7 +156,7 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     { id: 'arx', ja: 'ハロゲン化', cond: 'Fe または FeCl₃（触媒）', type: '置換', p: ['C1-H2', { pick: [['塩素', 'ClCl'], ['臭素', 'BrBr']], p: 'X3-X4' }], ok: (g, m) => orient(g, m.C1), st: [['C1|H2 X3|X4 C1-X3 H2-X4', '環の H が {X} に置き換わる。二重結合への付加は起こらない']] },
     { id: 'so3h', ja: 'スルホン化', cond: '濃硫酸, 加熱', type: '置換', p: ['C1-H2', { s: 'OS(=O)(=O)O', p: 'S3-O4 O4-H5' }], ok: (g, m) => orient(g, m.C1), st: [['C1|H2 S3|O4 C1-S3 H2-O4', '環の H がスルホ基 –SO₃H に置き換わり、水が取れる']] },
     { id: 'arh2', ja: 'ベンゼン環への水素の付加', cond: 'Ni（触媒）, 高温・高圧', type: '付加', p: ['C1=C2 C2-C3 C3=C4 C4-C5 C5=C6 C6-C1', { s: '[H][H]', p: 'H7-H8' }, { s: '[H][H]', p: 'H9-H10' }, { s: '[H][H]', p: 'H11-H12' }], one: true, ok: (g, m) => (arom(g).has(m.C1) && !g.atoms.some((a) => a.q) ? 0 : null), st: [['H7|H8 H9|H10 H11|H12 C1-H7 C2-H8 C3-H9 C4-H10 C5-H11 C6-H12 C1-C2 C3-C4 C5-C6', '3 分子の H₂ が付加して、平らな環が立体的な環になる']] },
-    { id: 'cumene', ja: 'クメンの生成', cond: '酸（触媒）', type: '付加', p: ['C1-H2', { s: 'C=CC', p: 'C3=C4 C4-C5' }], ok: (g, m) => (g.atoms.length === 12 ? orient(g, m.C1) : null), st: [['C1|H2 C1-C4 C3-H2 C3-C4', 'ベンゼンの C–H がプロペンの二重結合に付加する']], note: 'クメン法でフェノールを作る第 1 段階です。' },
+    { id: 'cumene', ja: 'アルケンによるアルキル化（クメンの生成など）', cond: '酸（触媒）', type: '付加', p: ['C1-H2', { s: 'C=CC', p: 'C3=C4 C4-C5' }], ok: (g, m) => (g.atoms.every((a) => 'CH'.includes(a.e)) ? orient(g, m.C1) : null), st: [['C1|H2 C1-C4 C3-H2 C3-C4', 'ベンゼンの C–H がプロペンの二重結合に付加する']], note: '相手がプロペンのときが、クメン法でフェノールを作る第 1 段階です。' },
     { id: 'kmno4', ja: '側鎖の酸化', cond: 'KMnO₄, のち酸性にする', type: '酸化', p: ['C1-C2 C2-H3 C2-H4 C2-H5', { s: '[O]', p: 'O6' }, { s: '[O]', p: 'O7' }, { s: '[O]', p: 'O8' }], ok: (g, m) => (arom(g).has(m.C1) ? 0 : null), st: [['C2|H3 C2|H4 C2|H5 C2=O6 C2-O7 O7-H3 O8-H4 O8-H5', '環に付いた –CH₃ が –COOH まで酸化される']] },
     { id: 'red', ja: 'ニトロ基の還元', cond: 'Sn（または Fe）と濃塩酸, のち NaOH', type: '還元', p: ['C1-N2 N2=O3 N2-O4', ...[5, 6, 7, 8, 9, 10].map((k) => ({ s: '[H]', p: `H${k}` }))], ok: (g, m) => (arom(g).has(m.C1) ? 0 : null), st: [['N2|O3 N2|O4 N2-H5 N2-H6 O3-H7 O3-H8 O4-H9 O4-H10', '–NO₂ の O が水になって外れ、–NH₂ になる', { N2: 0, O4: 0 }]] },
     { id: 'diazo', ja: 'ジアゾ化', cond: 'NaNO₂ と塩酸, 5 ℃ 以下', type: '縮合', p: ['N1-H2 N1-H3 N1-C4', { s: '[Na+]', p: 'Na5' }, { s: '[O-]N=O', p: 'N6-O5 N6=O7' }, { s: 'Cl', p: 'H8-Cl9' }, { s: 'Cl', p: 'H10-Cl11' }], ok: (g, m) => (arom(g).has(m.C4) && !g.atoms[m.N1].q ? 0 : null), st: [['N1|H2 N1|H3 N6|O5 N6|O7 N1#N6 O5-H2 O5-H3 O7-H8 O7-H10 H8|Cl9 H10|Cl11', 'N と N が三重結合でつながり、水が 2 分子できる', { N1: 1, O5: 0, Cl9: -1, Cl11: -1 }]], note: '温度が上がると、窒素を出してフェノールに変わります。' },
@@ -184,6 +188,12 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     { id: 'sap', ja: 'けん化（塩基による加水分解）', cond: 'NaOH 水溶液, 加熱', type: '加水分解', p: ['C1=O2 C1-O3 O3-C4', ...NaOH], ok: (g, m) => (!acyl(g, m.C4) ? 0 : null), st: [['C1-O2 C1-O91', 'OH⁻ が C=O の炭素に結びつく（四面体形の中間体）', { O2: -1, O91: 0 }], ['C1|O3 C1=O2 O91|H92 O3-H92', 'アルコールが外れ、カルボン酸の塩になる', { O2: 0, O91: -1 }]] },
     { id: 'ahw', ja: '加水分解', cond: '水', type: '加水分解', p: ['C1=O2 C1-O3 O3-C4 C4=O5', { s: 'O', p: 'O6-H7 O6-H8' }], ok: () => 0, st: [['C1|O3 C1-O6 O6|H7 O3-H7', '水が入って、カルボン酸 2 つに分かれる']] },
     { id: 'weak', ja: '弱酸の遊離', cond: '塩酸を加える', type: '中和', p: ['O1-C2', { s: 'Cl', p: 'H3-Cl4' }], ok: (g, m) => (g.atoms[m.O1].q === -1 && has(g, m.C2, 'C') + has(g, m.C2, 'H') > 0 && (acyl(g, m.C2) || arom(g).has(m.C2)) ? 0 : null), st: [['H3|Cl4 O1-H3', '強い酸の H⁺ を受け取り、もとの弱い酸に戻る', { O1: 0, Cl4: -1 }]] },
+    /* ---- 分子どうしの反応（相手は PARTNER で差し替えられる） ---- */
+    { id: 'amid', ja: 'アミドの生成（アミンとの縮合）', cond: '縮合剤を加えるか、加熱する', type: '縮合', p: ['C1=O2 C1-O3 O3-H4', { s: 'Nc1ccccc1', p: 'N5-H6 N5-C7' }], ok: (g, m) => (isAcid(g, m) && !g.atoms.some((a, i) => a.e === 'N' && base(g, i)) ? 0 : null), st: [['C1-N5 C1-O2', 'アミノ基の孤立電子対が C=O の炭素を攻撃する', { N5: 1, O2: -1 }], ['N5|H6 O3-H6', 'N から OH へ H⁺ が移る', { N5: 0, O3: 1 }], ['C1=O2 C1|O3', '水が外れ、C=O が戻ってアミド結合になる', { O2: 0, O3: 0 }]], note: '混ぜただけでは塩になって止まります。ジカルボン酸とジアミンなら、両端で縮合が続いてポリアミド（ナイロン 66 など）になります。' },
+    { id: 'acam', ja: 'アミン・アンモニアとの中和', cond: '混ぜる', type: '中和', p: ['O1-H2 O1-*3', { s: 'N', p: 'N4' }], ok: (g, m) => ((acyl(g, m['*3']) || g.atoms[m['*3']].e === 'S') && !g.atoms.some((a, i) => a.e === 'N' && base(g, i)) ? 0 : null), st: [['O1|H2 N4-H2', '酸の H⁺ が N の孤立電子対に移り、塩になる', { O1: -1, N4: 1 }]] },
+    { id: 'acph', ja: 'より強い酸によるフェノールの遊離', cond: '混ぜる', type: '中和', p: ['O1-C2', { s: 'CC(=O)O', p: 'O3-H4 O3-*5' }], ok: (g, m) => (g.atoms[m.O1].q === -1 && arom(g).has(m.C2) ? 0 : null), st: [['O3|H4 O1-H4', 'カルボン酸はフェノールより強い酸なので、H⁺ が O⁻ に移る', { O3: -1, O1: 0 }]] },
+    { id: 'will', ja: 'エーテルの生成（置換）', cond: '加熱（ウィリアムソン合成）', type: '置換', p: ['C1-X2', { s: '[O-]c1ccccc1', p: 'O3-C4' }], ok: (g, m) => (sp3(g, m.C1) && nC(g, m.C1) < 3 && g.adj[m.C1].filter((n) => HAL.includes(g.atoms[n.j].e)).length === 1 && g.atoms[m.X2].e !== 'F' ? 3 - nC(g, m.C1) : null), st: [['C1|X2 C1-O3', 'O⁻ が {X} の反対側から近づき、{X}⁻ と入れ替わる', { X2: -1, O3: 0 }, { far: [['O3', 'X2']] }]] },
+    { id: 'phf', ja: 'ホルムアルデヒドの付加（付加縮合の 1 段目）', cond: '酸または塩基（触媒）, 加熱', type: '付加', net: true, p: ['O1-C2 C2~C3 C3-H4', { s: 'C=O', p: 'C5=O6' }], ok: (g, m) => (arom(g).has(m.C2) && arom(g).has(m.C3) && nH(g, m.O1) === 1 ? 0 : null), st: [['C3|H4 C3-C5 C5-O6 O6-H4', 'フェノールのオルト位（またはパラ位）に –CH₂OH が付く']], note: 'できた –CH₂OH が、別のフェノールと水を出して縮合します。付加と縮合を繰り返すと、立体網目構造のフェノール樹脂になります。' },
     /* ---- ハロゲン化物・アミン ---- */
     { id: 'sn2', ja: '置換（アルコールの生成）', cond: 'NaOH 水溶液, 加熱', type: '置換', p: ['C1-X2', ...NaOH], ok: (g, m) => (sp3(g, m.C1) && nC(g, m.C1) < 3 && g.adj[m.C1].filter((n) => HAL.includes(g.atoms[n.j].e)).length === 1 && g.atoms[m.X2].e !== 'F' ? 0 : null), st: [['C1|X2 C1-O91', 'OH⁻ が {X} の反対側から近づき、傘が裏返るように立体が反転する', { X2: -1, O91: 0 }, { far: [['O91', 'X2']] }]] },
     { id: 'sn1', ja: '置換（アルコールの生成）', cond: '水溶液', type: '置換', p: ['C1-X2', ...NaOH], ok: (g, m) => (sp3(g, m.C1) && nC(g, m.C1) === 3 ? 0 : null), st: [['C1|X2', '{X}⁻ が外れて、平らな陽イオン（カルボカチオン）になる', { C1: 1, X2: -1 }], ['C1-O91', 'OH⁻ が結びつく', { C1: 0, O91: 0 }]] },
@@ -191,6 +201,25 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     { id: 'nhcl', ja: '酸との反応', cond: '塩酸（または塩化水素の気体）', type: '中和', p: ['N1', { s: 'Cl', p: 'H2-Cl3' }], ok: (g, m) => (!g.atoms[m.N1].q && g.adj[m.N1].length === 3 && !g.adj[m.N1].some((n) => acyl(g, n.j)) ? nC(g, m.N1) : null), st: [['H2|Cl3 N1-H2', 'N の孤立電子対に H⁺ が配位結合して、塩になる', { N1: 1, Cl3: -1 }]] },
     { id: 'nac', ja: 'アセチル化', cond: '無水酢酸', type: '縮合', p: ['N1-H2 N1-C8', { s: 'CC(=O)OC(C)=O', p: 'C3=O4 C3-O5 O5-C6' }], ok: (g, m) => (!g.atoms[m.N1].q && !acyl(g, m.C8) && nH(g, m.N1) >= 1 ? 0 : null), st: [['N1|H2 C3|O5 C3-N1 O5-H2', 'アミノ基の H がアセチル基に置き換わり、アミド結合ができる']] },
     { id: 'free', ja: '弱塩基の遊離', cond: 'NaOH 水溶液を加える', type: '中和', p: ['N1-H2', ...NaOH], ok: (g, m) => (g.atoms[m.N1].q === 1 ? 0 : null), st: [['N1|H2 O91-H2', 'OH⁻ が H⁺ を受け取り、もとの弱い塩基に戻る', { N1: 0, O91: 0 }]] },
+    /* ---- 条件や試薬で進み方が変わる反応 ---- */
+    { id: 'bzl', ja: '側鎖のハロゲン置換', cond: '光（紫外線）を当てる', type: '置換', p: ['C1-H2 C1-C7', { pick: [['塩素', 'ClCl'], ['臭素', 'BrBr']], p: 'X3-X4' }], ok: (g, m) => (sp3(g, m.C1) && arom(g).has(m.C7) && g.atoms.every((a) => ['C', 'H', ...HAL].includes(a.e)) ? 0 : null), st: [['C1|H2 X3|X4 C1-X3 H2-X4', '環ではなく、環に付いた炭素の H が {X} に置き換わる']] },
+    { id: 'bhc', ja: 'ベンゼン環への塩素の付加', cond: '光（紫外線）を当てる', type: '付加', one: true, p: ['C1=C2 C2-C3 C3=C4 C4-C5 C5=C6 C6-C1', { s: 'ClCl', p: 'Cl7-Cl8' }, { s: 'ClCl', p: 'Cl9-Cl10' }, { s: 'ClCl', p: 'Cl11-Cl12' }], ok: (g) => (g.atoms.length === 12 && arom(g).size === 6 ? 0 : null), st: [['Cl7|Cl8 Cl9|Cl10 Cl11|Cl12 C1-Cl7 C2-Cl8 C3-Cl9 C4-Cl10 C5-Cl11 C6-Cl12 C1-C2 C3-C4 C5-C6', '3 分子の Cl₂ が付加して、ヘキサクロロシクロヘキサンになる']] },
+    { id: 'wacker', ja: '酸化（カルボニル化合物の生成）', cond: 'PdCl₂ と CuCl₂（触媒）, O₂', type: '酸化', p: ['C1=C2 C2-H3', { s: '[O]', p: 'O4' }], ok: (g, m) => (alkene(g, m) && g.atoms.every((a) => 'CH'.includes(a.e)) && markov(g, m) >= 0 ? markov(g, m) : null), st: [['C1-C2 C2|H3 C1-H3 C2=O4', 'C=C の一方に O が付き、H が隣の炭素へ移って C=O になる']] },
+    { id: 'rohx', ja: 'ハロゲン化水素との置換', cond: '濃い酸, 加熱', type: '置換', p: ['C1-O2 O2-H5', { pick: [['臭化水素', 'Br'], ['塩化水素', 'Cl']], p: 'H3-X4' }], ok: (g, m) => (alcoholC(g, m.C1) && g.atoms.every((a) => 'CHO'.includes(a.e)) ? nC(g, m.C1) : null), st: [['H3|X4 O2-H3', 'OH に H⁺ が付き、水として外れやすくなる', { X4: -1, O2: 1 }], ['C1|O2 C1-X4', '水が外れ、{X}⁻ が結びつく', { O2: 0, X4: 0 }, { far: [['X4', 'O2']] }]] },
+    { id: 'feh', ja: 'フェーリング液の還元', cond: 'フェーリング液を加えて加熱（赤色沈殿）', type: '酸化還元', one: true, p: ['C1=O2 C1-H3', { s: '[Cu2+]', p: 'Cu4' }, { s: '[Cu2+]', p: 'Cu5' }, ...[10, 12, 14, 16, 18].map((k) => ({ s: '[OH-]', p: `O${k}-H${k + 1}` }))], ok: (g, m) => (nC(g, m.C1) + nH(g, m.C1) === 2 && !g.adj[m.C1].some((n) => arom(g).has(n.j)) ? 0 : null), st: [['C1|H3 C1-O10 O10|H11 O12-H11 O14-H3 O16|H17 O16-Cu4 O16-Cu5 O18-H17', 'アルデヒドが酸化され、Cu²⁺ が酸化銅(I) Cu₂O になって沈殿する', { O10: -1, O12: 0, O14: 0, O16: 0, O18: 0, Cu4: 0, Cu5: 0 }]] },
+    { id: 'chi3a', ja: 'ヨードホルム反応（アルコール）', cond: 'I₂ と NaOH 水溶液, 温める（黄色沈殿）', type: '置換', one: true, p: ['C1-O2 O2-H30 C1-H31 C1-C3 C3-H4 C3-H5 C3-H6', ...[7, 9, 11, 25].map((k) => ({ s: 'II', p: `I${k}-I${k + 1}` })), ...[13, 15, 17, 19, 21, 23].flatMap((k) => [{ s: '[Na+]', p: `Na${k + 20}` }, { s: '[OH-]', p: `O${k}-H${k + 1}` }])], ok: (g, m) => (alcoholC(g, m.C1) && nH(g, m.C3) === 3 && g.atoms.length < 24 ? 0 : null),
+      st: [['C1|H31 O2|H30 C1=O2 I25|I26 O21-H31 O23-H30', 'まず I₂ に酸化されて、CH₃CO– をもつ化合物になる', { I25: -1, I26: -1, O21: 0, O23: 0 }], ['C3|H4 C3|H5 C3|H6 I7|I8 I9|I10 I11|I12 C3-I7 C3-I9 C3-I11 O13-H4 O15-H5 O17-H6', 'CH₃CO– の H が 3 個とも I に置き換わる', { I8: -1, I10: -1, I12: -1, O13: 0, O15: 0, O17: 0 }], ['C1|C3 C1-O19 O19|H20 C3-H20', 'C–C が切れて、ヨードホルム CHI₃ とカルボン酸の塩になる', { O19: -1 }]] },
+    { id: 'amh', ja: 'アミドの加水分解', cond: '塩酸または希硫酸, 加熱', type: '加水分解', p: ['C1=O2 C1-N3', { s: 'O', p: 'O5-H6 O5-H7' }], ok: (g, m) => (!g.atoms[m.N3].q && !g.atoms.some((a) => a.q) ? 0 : null), st: [['C1-O2 C1-O5 O5|H6 O2-H6', '水の O が C=O の炭素に結びつく（四面体形の中間体）'], ['C1|N3 C1=O2 O2|H6 N3-H6', 'アミンの部分が外れ、カルボン酸ができる']], note: '酸性の水溶液では、できたアミンはさらに H⁺ と結びついて塩になります。タンパク質がアミノ酸に分かれるのも、この反応です。' },
+    { id: 'fuse', ja: 'アルカリ融解', cond: 'NaOH（固体）, 約 300 ℃', type: '置換', one: true, p: ['C1-S2 S2-O3 O3-H4 S2=O5 S2=O6', ...[11, 13, 15].flatMap((k) => [{ s: '[Na+]', p: `Na${k + 20}` }, { s: '[OH-]', p: `O${k}-H${k + 1}` }])], ok: (g, m) => (arom(g).has(m.C1) ? 0 : null), st: [['C1|S2 C1-O11 O11|H12 O3|H4 O13-H4 O15-H12 S2-O6', '–SO₃H が –O⁻ に置き換わり、フェノールの塩になる', { O11: -1, O3: -1, O6: -1, O13: 0, O15: 0 }]], note: 'このあと酸を加えると、フェノールが遊離します。' },
+    { id: 'dow', ja: '水酸化ナトリウムとの置換', cond: 'NaOH 水溶液, 高温・高圧（約 300 ℃）', type: '置換', one: true, p: ['C1-X2', ...[11, 13].flatMap((k) => [{ s: '[Na+]', p: `Na${k + 20}` }, { s: '[OH-]', p: `O${k}-H${k + 1}` }])], ok: (g, m) => (arom(g).has(m.C1) && g.atoms[m.X2].e !== 'F' ? 0 : null), st: [['C1|X2 C1-O11 O11|H12 O13-H12', '{X} が –O⁻ に置き換わり、フェノールの塩になる', { X2: -1, O11: -1, O13: 0 }]], note: 'ベンゼン環に直接付いたハロゲンは外れにくいので、きびしい条件が要ります。' },
+    { id: 'dzw', ja: 'ジアゾニウム塩の分解', cond: '水溶液を温める（5 ℃ より高い）', type: '置換', p: ['N1#N2 N1-C9', { s: 'O', p: 'O3-H4 O3-H5' }, { s: 'O', p: 'O80' }], ok: (g, m) => (g.atoms[m.N1].q === 1 && arom(g).has(m.C9) ? 0 : null), st: [['C9|N1', '安定な N₂ が外れて、環に正の電荷が残る', { C9: 1, N1: 0 }], ['C9-O3', '水の孤立電子対が結びつく', { C9: 0, O3: 1 }], ['O3|H4 O80-H4', 'H⁺ が取れて、フェノールになる', { O3: 0, O80: 1 }]], note: 'ジアゾ化を 5 ℃ 以下で行うのは、この分解を防ぐためです。' },
+    { id: 'cumox', ja: 'クメンの酸化', cond: '空気（O₂）, 約 100 ℃', type: '酸化', p: ['C1-H2 C1-C3 C1-C4 C1-C5', { s: 'O=O', p: 'O6=O7' }], one: true, ok: (g, m) => (arom(g).has(m.C3) && sp3(g, m.C4) && sp3(g, m.C5) ? 0 : null), st: [['C1|H2 C1-O6 O6-O7 O7-H2', 'C–H の間に O₂ が入り、クメンヒドロペルオキシドになる']], note: 'クメン法の第 2 段階です。' },
+    { id: 'cumac', ja: 'クメンヒドロペルオキシドの分解', cond: '希硫酸（触媒）', type: '分解', p: ['C1-C2 C1-O3 O3-O4 O4-H5'], one: true, ok: (g, m) => (arom(g).has(m.C2) ? 0 : null), st: [['C1|C2 C2-O3 O3|O4 C1|O3 C1=O4 O4|H5 O3-H5', 'O–O が切れて、フェノールとアセトンに分かれる']], note: 'クメン法の最後の段階です。' },
+    { id: 'phco2', ja: '二酸化炭素によるフェノールの遊離', cond: '水溶液に CO₂ を通じる', type: '中和', p: ['O1-C2', { s: 'O=C=O', p: 'C5=O6 C5=O7' }, { s: 'O', p: 'O8-H9 O8-H10' }], ok: (g, m) => (g.atoms[m.O1].q === -1 && arom(g).has(m.C2) ? 0 : null), st: [['C5-O6 C5-O8', 'CO₂ と水が結びつき、炭酸ができる', { O6: -1, O8: 1 }], ['O8|H9 O1-H9', 'フェノールより強い酸なので、H⁺ が O⁻ に移る', { O8: 0, O1: 0 }]], note: '酸の強さは、カルボン酸 ＞ 炭酸 ＞ フェノール の順です。' },
+    { id: 'co2oh', ja: '水酸化ナトリウムとの反応', cond: '水溶液に通じる', type: '中和', p: ['C1=O2 C1=O3', ...NaOH], ok: (g) => (g.atoms.length === 3 ? 0 : null), st: [['C1-O2 C1-O91', 'OH⁻ が C を攻撃し、炭酸水素イオンになる', { O2: -1, O91: 0 }]], note: 'NaOH が十分にあれば、さらに H⁺ を失って炭酸ナトリウム Na₂CO₃ になります。' },
+    { id: 'so2ox', ja: '三酸化硫黄の生成', cond: 'V₂O₅（触媒）, 約 450 ℃', type: '酸化', rev: true, one: true, p: ['S1=O2 S1=O3', { self: 1, p: 'S4=O5 S4=O6' }, { s: 'O=O', p: 'O7=O8' }], same: [['S1', 'S4'], ['O2', 'O5'], ['O3', 'O6']], ok: (g) => (g.atoms.length === 3 ? 0 : null), st: [['O7|O8 S1=O7 S4=O8', 'SO₂ 2 分子と O₂ 1 分子から、SO₃ が 2 分子できる']], note: '接触法で硫酸を作るときの中心になる反応です。' },
+    { id: 'so3w', ja: '水との反応', cond: '水（濃硫酸に吸収させて薄める）', type: '付加', one: true, p: ['S1=O2 S1=O3 S1=O4', { s: 'O', p: 'O5-H6 O5-H7' }], ok: (g) => (g.atoms.length === 4 ? 0 : null), st: [['S1-O5 S1-O2', '水の孤立電子対が S を攻撃する', { O5: 1, O2: -1 }], ['O5|H6 O2-H6', 'H⁺ が移って、硫酸になる', { O5: 0, O2: 0 }]] },
+    { id: 'acag', ja: '銀アセチリドの生成', cond: 'アンモニア性硝酸銀水溶液（白色沈殿）', type: '置換', one: true, p: ['C1#C2 C1-H3 C2-H7', { s: 'AG', p: 'Ag4-N5 Ag4-N6' }, { s: 'AG', p: 'Ag8-N9 Ag8-N10' }], ok: (g) => (g.atoms.length === 4 ? 0 : null), st: [['C1|H3 C1-Ag4 Ag4|N5 Ag4|N6 N5-H3 C2|H7 C2-Ag8 Ag8|N9 Ag8|N10 N9-H7', '三重結合の C に付いた H が Ag に置き換わる', { N5: 1, N9: 1, Ag4: 0, Ag8: 0 }]], note: '三重結合の炭素に付いた H は、わずかに酸の性質をもちます。乾いた銀アセチリドは爆発しやすい物質です。' },
     /* ---- 無機 ---- */
     { id: 'hx0', ja: 'ハロゲンとの反応', cond: '光を当てる（塩素は爆発的に反応）', type: '酸化還元', p: ['H1-H2', { pick: [['塩素', 'ClCl'], ['臭素', 'BrBr'], ['ヨウ素', 'II']], p: 'X3-X4' }], st: [['H1|H2 X3|X4 H1-X3 H2-X4', '結合が組み変わって、ハロゲン化水素が 2 分子できる']], rev: (c) => c === 2 },
     { id: 'nh3', ja: 'アンモニアの合成', cond: '四酸化三鉄（触媒）, 高温・高圧', type: '酸化還元', rev: true, p: ['N1#N2', { s: '[H][H]', p: 'H3-H4' }, { s: '[H][H]', p: 'H5-H6' }, { s: '[H][H]', p: 'H7-H8' }], ok: (g) => (g.atoms.length === 2 ? 0 : null), one: true, st: [['N1|N2 H3|H4 H5|H6 H7|H8 N1-H3 N1-H4 N1-H5 N2-H6 N2-H7 N2-H8', '三重結合が切れて、N に H が 3 個ずつ付く']], note: 'ハーバー・ボッシュ法。' },
@@ -203,6 +232,16 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     ...[['ag2', 'Ag', '+', 2, '直線形', '銀'], ['cu4', 'Cu', '2+', 4, '正方形', '銅(II)'], ['zn4', 'Zn', '2+', 4, '正四面体形', '亜鉛']].map(([id, e, q, n, shape, ja]) => ({ id, ja: `${ja}イオンとの錯イオン`, cond: 'アンモニア水を過剰に加える', type: '配位', p: ['N1', ...Array.from({ length: n - 1 }, (_, k) => ({ self: 1, p: `N${k + 2}` })), { s: `[${e}${q}]`, p: `${e}9` }], ok: (g) => (g.atoms.length === 4 && Builder.counts(g).H === 3 && Builder.counts(g).N === 1 ? 0 : null), st: [[Array.from({ length: n }, (_, k) => `${e}9-N${k + 1}`).join(' '), `${n} 個の NH₃ が ${e} に配位結合して、${shape}の錯イオンになる`]] })),
     { id: 'meoh', ja: 'メタノールの合成', cond: 'ZnO など（触媒）, 高温・高圧', type: '還元', p: ['C1#O2', { s: '[H][H]', p: 'H3-H4' }, { s: '[H][H]', p: 'H5-H6' }], ok: (g) => (g.atoms.length === 2 ? 0 : null), st: [['H3|H4 H5|H6 C1-H3 C1-H4 C1-H5 O2-H6 C1-O2', '一酸化炭素に水素が付加する', { C1: 0, O2: 0 }]] }
   ];
+  /* 相手の分子を自由に選べる規則：規則の既定の相手（p[1]）を、実験台に置いた別の分子に差し替える。
+     ok：その当てはめ方でよいか、rank：いくつもあるときに優先する順 */
+  const PARTNER = {
+    esta: { ok: (g, m) => alcoholC(g, m.C7), rank: (g, m) => nH(g, m.C7) },
+    pep: { ok: (g, m) => base(g, m.N5), rank: (g, m) => (arom(g).has(m.C7) ? 0 : 1) }, amid: { ok: (g, m) => base(g, m.N5), rank: (g, m) => (arom(g).has(m.C7) ? 0 : 1) },
+    acam: { ok: (g, m) => base(g, m.N4), rank: (g, m) => nC(g, m.N4) - (g.adj[m.N4].some((n) => arom(g).has(n.j)) ? 5 : 0) },
+    acph: { ok: (g, m) => acyl(g, m['*5']) || g.atoms[m['*5']].e === 'S' }, will: { ok: (g, m) => g.atoms[m.O3].q === -1 && !acyl(g, m.C4) },
+    phf: { ok: (g, m) => nH(g, m.C5) === 2 }, cumene: { p: 'C3=C4', ok: (g, m) => alkene(g, { C1: m.C3, C2: m.C4 }), rank: (g, m) => cation(g, m.C4) - cation(g, m.C3) },
+    azo: { ok: (g, m) => g.atoms[m.O3].q === -1 && arom(g).size === 6 && ring3(g, m) }, ac: { ok: (g, m) => acyl(g, m.C6) }, nac: { ok: (g, m) => acyl(g, m.C6) }
+  };
   const ESTER = [['C1-O2 C1-O5 O5|H6 O2-H6', 'アルコールの O が C=O の炭素に結びつく（四面体形の中間体）'], ['C1|O3 C1=O2 O2|H6 O3-H6', '水が取れてエステルになる。水の O は、カルボン酸の OH から来る']];
   RULES.forEach((r) => { if (r.st === 'ESTER') r.st = ESTER; });
   // アセチレンへの付加は、相手によって触媒と機構が違うので規則を分ける
@@ -213,7 +252,7 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
   RULES.forEach((r) => {
     const m = MECH[r.id];
     r.kind = 'mech';
-    if (!m) return;
+    if (!m) { if (r.net) r.kind = 'net'; return; }
     const ja = r.ja, cond = r.cond;
     r.base = { ...r };
     Object.assign(r, m);
@@ -426,7 +465,7 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     list.forEach((r) => { const o = g.atoms.length; off.push(o); r.g.atoms.forEach((a) => g.atoms.push({ ...a })); r.g.bonds.forEach((b) => g.bonds.push({ a: b.a + o, b: b.b + o, o: b.o })); r.X.forEach((p) => X.push(p.slice())); });
     return { g: link(g), off, X };
   }
-  function plan(rule, g, X, choice = 0) {
+  function plan(rule, g, X, choice = 0, alt = null) {
     if (rule.burn) {
       const net = burn(g, X), m = net.length && MECH.BURN[hillText(g).replace(/\^.*/, '')];
       if (!m) return net.map((s) => ({ ...s, kind: 'net', note: 'ラジカルの連鎖反応で進みますが、途中の経路が多く複雑なので、前後の変化だけを示しています。' }));
@@ -437,6 +476,12 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     let el = null;
     for (const q of rule.p.slice(1)) {
       if (q.self) { list.push({ g, X }); maps.push({ self: true, p: q.p }); continue; }
+      if (alt && PARTNER[rule.id] && q === rule.p[1]) {
+        const P = PARTNER[rule.id], L = match(alt.g, P.p || q.p).filter((m) => P.ok(alt.g, m));
+        if (!L.length) return [];
+        if (P.rank) L.sort((a, b) => P.rank(alt.g, b) - P.rank(alt.g, a));
+        list.push(alt); maps.push(L[0]); continue;
+      }
       if (q.skip?.includes(choice)) continue;
       const from = q.again ? rule.p.find((x) => x.pick) : q, c = from.pick ? from.pick[Math.min(choice, from.pick.length - 1)] : [null, Array.isArray(q.s) ? q.s[choice] : q.s], r = reagent(c[1]);
       const ms = match(r.g, q.p, c[2]).filter((m) => rule.id !== 'azo' || m.C7 === undefined || ![...r.g.adj[m.O3 ?? 0]].some((n) => n.j === m.C7) && ring3(r.g, m));
@@ -466,7 +511,7 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
       const key = parts(h).map((c) => idOf(pick(h, c))).sort().join('.');
       if (seen.has(key)) continue;
       seen.add(key);
-      sites.push({ rule, choice, g: base.g, X: X1, steps, score, n0: g.atoms.length, kind: rule.kind, note: rule.note });
+      sites.push({ rule, choice, alt, g: base.g, X: X1, steps, score, n0: g.atoms.length, kind: rule.kind, note: rule.note });
       if (rule.one) break;
       if (sites.length >= 12) break;
     }
@@ -714,8 +759,8 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     // できた分子を整えてから離す
     const Z = X.map((p) => p.slice()), geo = comps.map((c) => { const Y = tidy(pick(G1, c), c.map((i) => X[i])); c.forEach((i, k) => { Z[i] = Y[k]; }); return Y; });
     const axes0 = pca(first.X), A0 = spread(first.X, first.comps, axes0), axes1 = pca(Z), Z1 = spread(Z, comps, axes1);
-    ph.unshift({ X: Array.from({ length: 25 }, (_, t) => { const u = ease(t / 24); return A0.map((p, i) => add(mul(p, 1 - u), mul(first.X[i], u))); }), a: g, b: g, cap: '反応物が近づく', sec: 1.5, step: -1 });
-    ph.push({ X: Array.from({ length: 25 }, (_, t) => { const u = ease(Math.min(1, t / 10)), w = ease(Math.max(0, (t - 6) / 18)); return X.map((p, i) => add(add(mul(p, 1 - u), mul(Z[i], u)), mul(sub(Z1[i], Z[i]), w))); }), a: G1, b: G1, cap: '生成物ができる', sec: 1.5, step: steps.length });
+    ph.unshift({ X: Array.from({ length: 25 }, (_, t) => { const u = ease(t / 24); return A0.map((p, i) => add(mul(p, 1 - u), mul(first.X[i], u))); }), a: g, b: g, cap: site.none ? '試薬が近づく' : '反応物が近づく', sec: 1.5, step: -1 });
+    ph.push({ X: Array.from({ length: 25 }, (_, t) => { const u = ease(Math.min(1, t / 10)), w = ease(Math.max(0, (t - 6) / 18)); return X.map((p, i) => add(add(mul(p, 1 - u), mul(Z[i], u)), mul(sub(Z1[i], Z[i]), w))); }), a: G1, b: G1, cap: site.none ? 'もとの分子のまま離れる' : '生成物ができる', sec: 1.5, step: steps.length });
     // 画面の広い向きに合わせて全体を回す
     const ax = pca([...A0, ...Z1]), c = Chem.centroid([...A0, ...Z1]), R = tall ? [mul(ax[1], -1), ax[0], ax[2]] : ax;
     const turn = (p) => { const d = sub(p, c); return [dot(d, R[0]), dot(d, R[1]), dot(d, R[2])]; };
@@ -754,6 +799,8 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
       const org = /^C(?!l)|^H.*COO|^H2N/.test(af);
       out.push({ n, q: 0, f: metal && org ? af + cf : cf + af, ja: saltName(c, a, metal && mja, org), salt: [c, a] });
     }
+    // 2 価の陰イオンは、ナトリウムイオン 2 個と組にする
+    for (const a of out.filter((x) => x.q === -2)) { const c = cat.find((x) => x.f === 'Na^+' && x.n >= 2 * a.n); if (!c) continue; c.n -= 2 * a.n; out.push({ n: a.n, q: 0, f: 'Na2' + a.f.replace(/\^.*$/, ''), ja: a.ja.replace(/イオン$/, 'ナトリウム'), salt: [c, a] }); a.n = 0; }
     return out.filter((x) => x.n > 0);
   }
   const rank = (x) => { const G = x.salt ? x.salt.map((y) => y.g) : [x.g], c = G.some((g) => g.atoms.some((a) => a.e === 'C') && g.atoms.some((a) => a.e === 'H')); return c ? 2 : x.f === 'H2O' ? 0 : 1; };
@@ -765,7 +812,7 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     if (!site.rule.base) return site;
     const n = site.n0, big = (s) => idOf(pick(s.steps.at(-1).b, parts(s.steps.at(-1).b).sort((a, b) => b.length - a.length)[0]));
     const all = (s) => species(s.steps.at(-1).b).map((x) => idOf(x.g));
-    const L = plan(site.rule.base, pick(site.g, [...Array(n).keys()]), site.X.slice(0, n), site.choice), has1 = all(site);
+    const L = plan(site.rule.base, pick(site.g, [...Array(n).keys()]), site.X.slice(0, n), site.choice, site.alt), has1 = all(site);
     return (site.net = L.find((s) => has1.includes(big(s))) || L[0] || site);
   }
   function equation(site) {
@@ -803,5 +850,5 @@ C[O-]|メトキシドイオン|CH3O^-;CC[O-]|エトキシドイオン|C2H5O^-;[O
     for (const r of RULES) { try { const L = plan(r, g, X, 0); if (L.length) out.push({ rule: r, sites: L }); } catch (e) { console.warn('reaction', r.id, e); } }
     return out;
   }
-  return { RULES, plan, film, moves, net, salts, order, smiId, osum, nH, nC, equation, species, heat, available, idOf, nameOf, fmt, parts, pick, toOCL, fromOCL, reagent, arom, dict, hillText, bondOf, link, copy, dist };
+  return { RULES, PARTNER, alias, base, plan, film, combine, sp3, acyl, has, tidy, moves, net, salts, order, smiId, osum, nH, nC, equation, species, heat, available, idOf, nameOf, fmt, parts, pick, toOCL, fromOCL, reagent, arom, dict, hillText, bondOf, link, copy, dist };
 })();
